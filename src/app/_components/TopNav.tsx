@@ -10,6 +10,7 @@ import { ROUTES } from "@/lib/routes";
 
 const navItems = [
   { href: "/caregivers", label: "Caregivers" },
+  { href: "/emergency", label: "Emergency care" },
   { href: "/jobs", label: "Jobs" },
   { href: "/forum", label: "Forum" },
   { href: "/businesses", label: "Directory" },

@@ -13,7 +13,13 @@ import EthnicBackgroundSelect from "@/components/ui/EthnicBackgroundSelect";
 import SelectAvailability from "@/components/caregivers/SelectAvailability";
 import type { FormState } from "./page";
 
-export default function ClientRegisterForm({ registerAction }: { registerAction: (state: FormState, formData: FormData) => Promise<FormState> }) {
+export default function ClientRegisterForm({
+  registerAction,
+  caregiverMode,
+}: {
+  registerAction: (state: FormState, formData: FormData) => Promise<FormState>;
+  caregiverMode: "standard" | "emergency_only";
+}) {
   const router = useRouter();
   const initialState = { ok: false, message: undefined } as FormState;
   const [state, formAction] = useFormState(registerAction, initialState);
@@ -21,14 +27,15 @@ export default function ClientRegisterForm({ registerAction }: { registerAction:
   useEffect(() => {
     if (state?.ok) {
       toast.success("Profile created");
-      router.push("/caregivers");
+      router.push(state.redirectTo ?? "/caregivers");
     } else if (state?.message) {
       toast.error(state.message);
     }
-  }, [state?.ok, state?.message, router]);
+  }, [state?.ok, state?.message, state?.redirectTo, router]);
 
   return (
     <form id="caregiver-form" action={formAction} method="post">
+      <input type="hidden" name="caregiverMode" value={caregiverMode} />
       {state?.message && (
         <div className="mb-8 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{state.message}</div>
       )}

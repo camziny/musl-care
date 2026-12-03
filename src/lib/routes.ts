@@ -4,6 +4,9 @@ export const ROUTES = {
   caregiverRegister: "/caregivers/register",
   myCaregiverProfile: "/caregivers/me",
   findCare: "/care-seeker",
+  emergency: "/emergency",
+  emergencyBookings: "/emergency/bookings",
+  emergencyCaregiverDashboard: "/caregivers/me/emergency",
 } as const;
 
 /** Sign-in URL that sends the user back to `returnTo` afterwards. */

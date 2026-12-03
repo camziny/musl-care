@@ -42,6 +42,29 @@ export const businessStatusEnum = pgEnum("BusinessStatus", [
   "rejected",
 ]);
 
+export const caregiverModeEnum = pgEnum("CaregiverMode", ["standard", "emergency_only"]);
+export const backgroundCheckStatusEnum = pgEnum("BackgroundCheckStatus", ["not_started", "pending", "passed", "failed"]);
+export const interviewStatusEnum = pgEnum("InterviewStatus", ["not_scheduled", "scheduled", "passed", "failed"]);
+export const agreementTypeEnum = pgEnum("AgreementType", ["caregiver_legal", "caregiver_conduct", "family_conduct"]);
+/**
+ * pending_payment: family is in Stripe Checkout (card not yet held)
+ * requested: $ held, waiting on the caregiver to accept/decline
+ * accepted: caregiver confirmed; job is upcoming or in progress
+ * completed: payment captured and paid out to the caregiver
+ * declined / expired / cancelled: terminal, hold released
+ * payment_failed: capture failed; needs manual follow-up
+ */
+export const emergencyBookingStatusEnum = pgEnum("EmergencyBookingStatus", [
+  "pending_payment",
+  "requested",
+  "accepted",
+  "completed",
+  "declined",
+  "expired",
+  "cancelled",
+  "payment_failed",
+]);
+
 export type UserTypeEnum = "caregiver" | "careseeker";
 
 export const users = pgTable("users", {
@@ -107,7 +130,34 @@ export const careGivers = pgTable("careGivers", {
   specialNeedsCare: boolean("special_needs_care").default(false),
   
   backgroundChecked: boolean("background_checked").notNull().default(false),
-  
+
+  // Emergency/backup caregiving
+  caregiverMode: caregiverModeEnum("caregiver_mode").notNull().default("standard"),
+  /** Set once vetting is complete; required to appear in emergency search. */
+  emergencyApprovedAt: timestamp("emergency_approved_at", { withTimezone: true }),
+  emergencyAvailable: boolean("emergency_available").notNull().default(false),
+  /** Null means "until turned off" (emergency-only caregivers); otherwise the toggle lapses at this time. */
+  emergencyAvailableUntil: timestamp("emergency_available_until", { withTimezone: true }),
+  stripeAccountId: text("stripe_account_id"),
+  payoutsEnabled: boolean("payouts_enabled").notNull().default(false),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const caregiverVetting = pgTable("caregiver_vetting", {
+  id: serial("id").primaryKey(),
+  caregiverId: integer("caregiver_id")
+    .references(() => careGivers.id, { onDelete: "cascade" })
+    .notNull()
+    .unique(),
+  backgroundCheckStatus: backgroundCheckStatusEnum("background_check_status").notNull().default("not_started"),
+  backgroundCheckSubmittedAt: timestamp("background_check_submitted_at"),
+  questionnaire: jsonb("questionnaire"),
+  questionnaireSubmittedAt: timestamp("questionnaire_submitted_at"),
+  interviewStatus: interviewStatusEnum("interview_status").notNull().default("not_scheduled"),
+  interviewScheduledFor: timestamp("interview_scheduled_for", { withTimezone: true }),
+  reviewerNotes: text("reviewer_notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -179,6 +229,55 @@ export const jobListings = pgTable("jobListings", {
   
   metadata: text("metadata"),
   
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const agreementSignatures = pgTable("agreement_signatures", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  docType: agreementTypeEnum("doc_type").notNull(),
+  docVersion: text("doc_version").notNull(),
+  /** Set for per-booking code-of-conduct signatures. */
+  bookingId: integer("booking_id"),
+  signedName: text("signed_name").notNull(),
+  ip: text("ip"),
+  userAgent: text("user_agent"),
+  signedAt: timestamp("signed_at").defaultNow().notNull(),
+});
+
+export const emergencyBookings = pgTable("emergency_bookings", {
+  id: serial("id").primaryKey(),
+  familyUserId: integer("family_user_id").references(() => users.id).notNull(),
+  careRequestId: integer("care_request_id").references(() => jobListings.id, { onDelete: "set null" }),
+  caregiverId: integer("caregiver_id").references(() => careGivers.id).notNull(),
+  caregiverUserId: integer("caregiver_user_id").references(() => users.id).notNull(),
+  status: emergencyBookingStatusEnum("status").notNull().default("pending_payment"),
+
+  startAt: timestamp("start_at", { withTimezone: true }).notNull(),
+  endAt: timestamp("end_at", { withTimezone: true }).notNull(),
+  /** IANA zone the family booked in; used to format times in texts. */
+  timezone: text("timezone").notNull().default("America/New_York"),
+  address: text("address").notNull(),
+  notes: text("notes"),
+  familyPhone: text("family_phone").notNull(),
+
+  feeCents: integer("fee_cents").notNull(),
+  caregiverPayoutCents: integer("caregiver_payout_cents").notNull(),
+  stripeCheckoutSessionId: text("stripe_checkout_session_id"),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+
+  requestExpiresAt: timestamp("request_expires_at", { withTimezone: true }),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  familySignedAt: timestamp("family_signed_at", { withTimezone: true }),
+  caregiverSignedAt: timestamp("caregiver_signed_at", { withTimezone: true }),
+  contactSharedAt: timestamp("contact_shared_at", { withTimezone: true }),
+  completionPromptedAt: timestamp("completion_prompted_at", { withTimezone: true }),
+  familySaidNotDoneAt: timestamp("family_said_not_done_at", { withTimezone: true }),
+  /** "family_confirmed" | "auto" */
+  completionSource: text("completion_source"),
+
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -311,6 +410,14 @@ export const schema = {
   businessCategoryEnum,
   businessStatusEnum,
   businesses,
+  caregiverModeEnum,
+  backgroundCheckStatusEnum,
+  interviewStatusEnum,
+  agreementTypeEnum,
+  emergencyBookingStatusEnum,
+  caregiverVetting,
+  agreementSignatures,
+  emergencyBookings,
 };
 
 export const db = drizzle(sql, { schema });

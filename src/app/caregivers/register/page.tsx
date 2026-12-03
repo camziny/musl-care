@@ -6,8 +6,9 @@ import { ROUTES, signInUrl } from "@/lib/routes";
 import { getCaregiverByClerkUserId } from "@/server/db/queries";
 import ClientRegisterForm from "./ClientRegisterForm";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
+import { CaregiverTypeChoice, parseCaregiverMode } from "./CaregiverTypeChoice";
 
-export type FormState = { ok: boolean; message?: string };
+export type FormState = { ok: boolean; message?: string; redirectTo?: string };
 
 async function registerAction(_: FormState, formData: FormData): Promise<FormState> {
   "use server";
@@ -33,6 +34,8 @@ async function registerAction(_: FormState, formData: FormData): Promise<FormSta
   const state = (formData.get("state") as string) || "";
   const postalCode = (formData.get("postalCode") as string) || "";
   const country = (formData.get("country") as string) || "";
+  const caregiverMode = parseCaregiverMode(formData.get("caregiverMode"));
+  if (!caregiverMode) return { ok: false, message: "Choose whether you're an emergency/backup or standard caregiver" };
   const availabilityJson = (formData.get("availability") as string) || "[]";
   let availabilityParsed: any = [];
   try { availabilityParsed = JSON.parse(availabilityJson); } catch {}
@@ -86,21 +89,36 @@ async function registerAction(_: FormState, formData: FormData): Promise<FormSta
     cprTraining: false,
     specialNeedsCare: false,
     backgroundChecked: false,
+    caregiverMode,
   });
 
-  return { ok: true };
+  // Emergency-only caregivers go straight to vetting; standard caregivers can opt in later.
+  return { ok: true, redirectTo: caregiverMode === "emergency_only" ? ROUTES.emergencyCaregiverDashboard : "/caregivers" };
 }
 
-export default async function CareGiverRegisterPage() {
+export default async function CareGiverRegisterPage({ searchParams }: { searchParams: { type?: string } }) {
   const { userId } = auth();
   if (!userId) redirect(signInUrl(ROUTES.caregiverRegister));
   // One profile per user: send existing caregivers to their profile instead.
   if (await getCaregiverByClerkUserId(userId, false).catch(() => null)) redirect(ROUTES.myCaregiverProfile);
 
+  const caregiverMode = parseCaregiverMode(searchParams.type);
+  if (!caregiverMode) {
+    return (
+      <PageContainer className="max-w-4xl">
+        <PageHeader title="Caregiver Registration" description="What kind of caregiver are you?" />
+        <CaregiverTypeChoice />
+      </PageContainer>
+    );
+  }
+
   return (
     <PageContainer className="max-w-4xl">
-      <PageHeader title="Caregiver Registration" description="Create your caregiver profile" />
-      <ClientRegisterForm registerAction={registerAction} />
+      <PageHeader
+        title="Caregiver Registration"
+        description={caregiverMode === "emergency_only" ? "Create your emergency/backup caregiver profile" : "Create your caregiver profile"}
+      />
+      <ClientRegisterForm registerAction={registerAction} caregiverMode={caregiverMode} />
     </PageContainer>
   );
 }

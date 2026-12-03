@@ -5,9 +5,12 @@ import { careGivers, users, jobListings, careSeekers, forumCategories, forumPost
 import { and, eq, or, ilike, sql, inArray } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { CareGiver, ImageData } from "@/utils/types";
+import { haveAcceptedBooking } from "@/server/emergency/bookings";
 
 export async function getCaregivers(limit?: number) {
   const careGiversList = await db.query.careGivers.findMany({
+    // Emergency-only caregivers are booked through the emergency tab, not contacted directly.
+    where: (model, { eq }) => eq(model.caregiverMode, "standard"),
     orderBy: (model, { desc }) => desc(model.id),
     limit,
   });
@@ -151,11 +154,16 @@ export async function updateCareGiver(id: number, data: Partial<CareGiver>) {
   if (!user) throw new Error("User not found");
 
   const updatedData: Record<string, any> = {};
+  // Set only by vetting/admin/Stripe flows, never by the caregiver's own profile form.
+  const protectedKeys = new Set([
+    'id', 'userId', 'backgroundChecked', 'caregiverMode', 'emergencyApprovedAt',
+    'emergencyAvailable', 'emergencyAvailableUntil', 'stripeAccountId', 'payoutsEnabled',
+  ]);
   
   Object.keys(data).forEach(key => {
     if (key !== 'image' && key !== 'professionalSkills' && 
         key !== 'hourlyRateMin' && key !== 'hourlyRateMax' && 
-        key !== 'availability') {
+        key !== 'availability' && !protectedKeys.has(key)) {
       updatedData[key] = data[key as keyof typeof data];
     }
   });
@@ -205,6 +213,17 @@ export async function deleteCareGiver(id: number) {
   });
 
   if (!user) throw new Error("User not found");
+
+  // Emergency bookings keep a payment/audit trail that references the caregiver, so a profile
+  // with booking history can't be hard-deleted.
+  const booking = await db.query.emergencyBookings.findFirst({ where: (m, { eq }) => eq(m.caregiverId, id) });
+  if (booking) {
+    redirect(
+      `/caregiver/${id}/profile?error=${encodeURIComponent(
+        "Your profile has emergency booking history, so it can't be deleted online. Contact us and we'll close your account."
+      )}`
+    );
+  }
 
   await db
     .delete(careGivers)
@@ -568,11 +587,19 @@ export async function adminSetReportStatus(reportId: number, status: "open" | "r
   await db.update(contentReports).set({ status: status as any }).where(eq(contentReports.id, reportId));
 }
 
+/** Thrown when a direct message isn't allowed (e.g. emergency-only caregiver without an accepted booking). */
+export class MessagingLockedError extends Error {}
+
 export async function sendDirectMessage(recipientUserId: number, content: string) {
   const { userId: clerkUserId } = auth();
   if (!clerkUserId) throw new Error("Unauthorized");
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
   if (!dbUser) throw new Error("User not found");
+  // Families can't message emergency-only caregivers until the caregiver accepts a booking.
+  const recipientCaregiver = await db.query.careGivers.findFirst({ where: (m, { eq }) => eq(m.userId, recipientUserId) });
+  if (recipientCaregiver?.caregiverMode === "emergency_only" && !(await haveAcceptedBooking(dbUser.id, recipientUserId))) {
+    throw new MessagingLockedError("You can message this caregiver once they accept your emergency booking.");
+  }
   await db.insert(directMessages).values({ senderUserId: dbUser.id, recipientUserId, content });
 }
 

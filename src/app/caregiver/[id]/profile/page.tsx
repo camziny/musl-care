@@ -21,15 +21,19 @@ import {
 } from "@/utils/types";
 import { auth } from "@clerk/nextjs/server";
 import Image from "next/image";
+import Link from "next/link";
 import ClientSubmitButton from "./ClientSubmitButton";
 import { fieldClass } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
+import { ErrorBanner } from "@/components/emergency/EmergencyBadges";
 
 export default async function CareGiverSettings({
   params,
+  searchParams,
 }: {
   params: { id: string };
+  searchParams: { error?: string };
 }) {
   const { userId: clerkUserId } = auth();
   if (!clerkUserId) {
@@ -66,7 +70,17 @@ export default async function CareGiverSettings({
   return (
     <PageContainer className="max-w-4xl pb-20">
       <div>
-        <PageHeader title="Edit Your Caregiver Profile" />
+        <ErrorBanner message={searchParams.error} />
+        <PageHeader
+          title="Edit Your Caregiver Profile"
+          actions={
+            <Button asChild variant="outline">
+              <Link href={ROUTES.emergencyCaregiverDashboard}>
+                {careGiver.caregiverMode === "emergency_only" ? "Emergency vetting & bookings" : "Emergency/backup care"}
+              </Link>
+            </Button>
+          }
+        />
         
         <form
           action={async (formData) => {
@@ -86,7 +100,6 @@ export default async function CareGiverSettings({
             const availabilityStr = formData.get("availability") as string;
             
             const subscribed = formData.get("subscribed") === "on";
-            const backgroundChecked = formData.get("backgroundChecked") === "on";
             
             const imageUrl = formData.get("imageUrl") as string || image.url;
             
@@ -154,7 +167,6 @@ export default async function CareGiverSettings({
               ethnicBackground,
               availability: availabilityData,
               subscribed,
-              backgroundChecked,
               image: {
                 url: imageUrl,
                 alt: "Profile picture",
@@ -813,15 +825,10 @@ export default async function CareGiverSettings({
           <div className="bg-white rounded-lg shadow-sm border p-6">
             <h2 className="text-xl font-semibold mb-4">Verification & Preferences</h2>
             <div className="flex flex-wrap gap-6">
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  name="backgroundChecked"
-                  defaultChecked={Boolean(careGiver.backgroundChecked)}
-                  className="h-5 w-5 text-foreground rounded focus:ring-ring"
-                />
-                <span className="ml-2">Background Checked</span>
-              </label>
+              <p className="flex items-center text-sm">
+                Background check:{" "}
+                <span className="ml-1 font-medium">{careGiver.backgroundChecked ? "Verified" : "Not yet verified"}</span>
+              </p>
               
               <label className="flex items-center">
                 <input
