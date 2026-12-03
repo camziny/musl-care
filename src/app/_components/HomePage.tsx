@@ -1,90 +1,67 @@
-// src/app/HomePage.tsx
-
-import Image from "next/image";
-import React from "react";
+import { ROUTES } from "@/lib/routes";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { auth } from "@clerk/nextjs/server";
 import { Button } from "@/components/ui/Button";
+import { getCaregiverByClerkUserId } from "@/server/db/queries";
 import CareGiverList from "./CareGiverList";
 import { FeatureTiles } from "./FeatureTiles";
-import { auth } from "@clerk/nextjs/server";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
 
 export const dynamic = "force-dynamic";
 
 const HomePage = async () => {
   const { userId: clerkUserId } = auth();
-  let caregiverProfileUrl = "/caregivers/register";
   let hasProfile = false;
 
   if (clerkUserId) {
     try {
-      const caregiver = await getCaregiverByClerkUserId(clerkUserId, false);
-      if (caregiver) {
-        caregiverProfileUrl = `/caregiver/${caregiver.id}/profile`;
-        hasProfile = true;
-      }
-    } catch (error) {
-      console.log("User doesn't have a caregiver profile yet");
+      hasProfile = !!(await getCaregiverByClerkUserId(clerkUserId, false));
+    } catch {
+      // No caregiver profile yet
     }
   }
 
-  const logoUrl = "https://utfs.io/f/90ba1135-a67e-4dd6-9615-71bb5634ec07-hzt98r.jpeg";
-
   return (
-    <div className="min-h-screen">
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-muted to-background" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-          <div className="grid md:grid-cols-2 gap-10 items-center">
-            <div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground">
-                Find trusted Muslim caregivers
-              </h1>
-              <p className="mt-4 text-lg text-muted-foreground max-w-xl">
-                Matching families with vetted caregivers who understand your values, culture, and needs.
-              </p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <Link href="/care-seeker" className="w-full sm:w-auto">
-                  <Button className="w-full rounded-full">I&apos;m looking for care</Button>
+    <>
+      <section className="border-b">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <div className="max-w-2xl">
+            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Find trusted Muslim caregivers</h1>
+            <p className="mt-5 text-lg text-muted-foreground">
+              Matching families with vetted caregivers who understand your values, culture, and needs.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg">
+                <Link href="/care-seeker">I&apos;m looking for care</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href={hasProfile ? ROUTES.myCaregiverProfile : ROUTES.caregiverRegister}>
+                  {hasProfile ? "View my profile" : "I'm a caregiver"}
                 </Link>
-                <Link href={caregiverProfileUrl} className="w-full sm:w-auto">
-                  <Button variant="outline" className="w-full rounded-full border-primary text-primary hover:bg-primary/10">
-                    {hasProfile ? 'View my profile' : 'I\'m a care giver'}
-                  </Button>
-                </Link>
-              </div>
-              <div className="mt-6 flex items-center gap-6 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-primary" /> Verified caregivers</div>
-                <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-secondary" /> Cultural alignment</div>
-                <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-accent" /> Easy matching</div>
-              </div>
-            </div>
-            <div className="relative w-full h-[420px] sm:h-[520px]">
-              <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-muted to-accent/30 blur-2xl" />
-              <div className="relative w-full h-full rounded-[2rem] overflow-hidden border border-primary/20 bg-primary/10 backdrop-blur-sm">
-                <Image src={logoUrl} alt="AyaCare" fill className="object-cover" priority />
-              </div>
+              </Button>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="border-b">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
           <FeatureTiles />
         </div>
       </section>
 
-      <section className="border-t border-border bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">Featured caregivers</h2>
-            <Link href="/caregivers" className="text-sm text-primary underline">View all</Link>
+      <section>
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mb-6 flex items-end justify-between">
+            <h2 className="text-xl font-semibold tracking-tight">Featured caregivers</h2>
+            <Link href="/caregivers" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+              View all <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-          <CareGiverList />
+          <CareGiverList limit={6} />
         </div>
       </section>
-    </div>
+    </>
   );
 };
 

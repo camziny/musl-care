@@ -16,7 +16,7 @@ export function SimpleUploadButton({ inputId }: SimpleUploadButtonProps) {
   const { startUpload, isUploading } = useUploadThing("imageUploader", {
     onUploadBegin() {
       toast(
-        <div className="flex items-center gap-2 text-black">
+        <div className="flex items-center gap-2 text-foreground">
           <LoadingSpinnerSVG /> <span className="text-lg">Uploading...</span>
         </div>,
         { duration: 100000, id: "upload-begin" }

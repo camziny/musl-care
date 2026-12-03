@@ -1,3 +1,4 @@
+import { ROUTES } from "@/lib/routes";
 import { getJobListing } from "@/server/db/queries";
 import { format } from "date-fns";
 import Link from "next/link";
@@ -215,7 +216,7 @@ export default async function JobShowPage(props: { id: number }) {
   }
 
   if (!guardianImage) {
-    guardianImage = "/default-profile.jpg";
+    guardianImage = "/default-care-icon.svg";
   }
 
   const availabilitySchedule: any[] = [];
@@ -257,7 +258,7 @@ export default async function JobShowPage(props: { id: number }) {
   }
 
   return (
-    <div className="bg-gradient-to-b from-muted to-background min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div className="py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         <div className="mb-6">
           <Link 
@@ -271,11 +272,11 @@ export default async function JobShowPage(props: { id: number }) {
           </Link>
         </div>
 
-        <div className="bg-card/70 backdrop-blur-sm border border-border/50 rounded-xl shadow-md overflow-hidden">
-          <div className="bg-primary px-6 py-8">
+        <div className="bg-card border border-border rounded-lg overflow-hidden">
+          <div className="border-b px-6 py-8">
             <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
               <div className="shrink-0">
-                <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/30">
+                <div className="w-20 h-20 rounded-md overflow-hidden bg-muted">
                   <Image
                     src={guardianImage}
                     alt="Guardian"
@@ -287,8 +288,8 @@ export default async function JobShowPage(props: { id: number }) {
                 </div>
               </div>
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground mb-2">{pageTitle}</h1>
-                <div className="flex items-center text-primary-foreground/80 text-sm">
+                <h1 className="text-2xl md:text-3xl font-semibold tracking-tight mb-2">{pageTitle}</h1>
+                <div className="flex flex-wrap items-center text-muted-foreground text-sm">
                   <span className="mr-3">Posted: {format(new Date(job.datePosted), 'MMMM d, yyyy')}</span>
                   <span className="mr-3">•</span>
                   <span>{job.location}</span>
@@ -299,7 +300,7 @@ export default async function JobShowPage(props: { id: number }) {
 
           <div className="grid md:grid-cols-3 gap-6 p-6">
             <div className="md:col-span-2 space-y-6">
-              <div className="bg-card/70 backdrop-blur-sm p-6 rounded-lg shadow-sm border border-border/50">
+              <div className="bg-card p-6 rounded-lg shadow-sm border border-border">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Care Request Overview</h2>
                 <div className="space-y-4">
                   <div className="prose max-w-none text-foreground">
@@ -311,7 +312,7 @@ export default async function JobShowPage(props: { id: number }) {
                   </div>
                   
                   {job.guardianName && (
-                    <div className="mt-4 pt-4 border-t border-border/50">
+                    <div className="mt-4 pt-4 border-t border-border">
                       <p className="text-sm text-muted-foreground mb-1">
                         <span className="font-medium text-foreground">Posted by:</span> {job.guardianName}
                       </p>
@@ -322,7 +323,7 @@ export default async function JobShowPage(props: { id: number }) {
                   )}
 
                   {!job.guardianName && (
-                    <div className="mt-4 pt-4 border-t border-border/50">
+                    <div className="mt-4 pt-4 border-t border-border">
                       <p className="text-sm text-muted-foreground">
                         <span className="font-medium text-foreground">Posted on:</span> {format(new Date(job.datePosted), 'MMMM d, yyyy')}
                       </p>
@@ -331,12 +332,12 @@ export default async function JobShowPage(props: { id: number }) {
                 </div>
               </div>
 
-              <div className="bg-card/70 backdrop-blur-sm p-6 rounded-lg shadow-sm border border-border/50">
+              <div className="bg-card p-6 rounded-lg shadow-sm border border-border">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Children</h2>
                 <div className="flex flex-wrap gap-4">
                   {childrenImages.length > 0 ? (
                     childrenImages.map((image: string, index: number) => (
-                      <div key={index} className="w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden shadow-sm border border-border/50 hover:shadow-md transition-all duration-200">
+                      <div key={index} className="w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden shadow-sm border border-border hover:shadow-sm transition-all duration-200">
                         <Image
                           src={image}
                           alt={`Child ${index + 1}`}
@@ -353,25 +354,25 @@ export default async function JobShowPage(props: { id: number }) {
                 </div>
               </div>
 
-              <div className="bg-card/70 backdrop-blur-sm p-6 rounded-xl shadow-sm border border-border/50">
+              <div className="bg-card p-6 rounded-lg shadow-sm border border-border">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Care Details</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-600 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     <div>
-                      <h3 className="text-sm font-medium text-slate-900">Care Type</h3>
-                      <p className="text-sm text-slate-600">{job.careType || metadata.careType || "Not specified"}</p>
+                      <h3 className="text-sm font-medium text-foreground">Care Type</h3>
+                      <p className="text-sm text-muted-foreground">{job.careType || metadata.careType || "Not specified"}</p>
                     </div>
                   </div>
                   <div className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-600 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <div>
-                      <h3 className="text-sm font-medium text-slate-900">Age Groups</h3>
-                      <p className="text-sm text-slate-600">
+                      <h3 className="text-sm font-medium text-foreground">Age Groups</h3>
+                      <p className="text-sm text-muted-foreground">
                         {job.agesOfPeople?.length 
                           ? job.agesOfPeople.join(', ') 
                           : (metadata.agesOfPeople?.length 
@@ -381,22 +382,22 @@ export default async function JobShowPage(props: { id: number }) {
                     </div>
                   </div>
                   <div className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-600 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     <div>
-                      <h3 className="text-sm font-medium text-slate-900">Availability Type</h3>
-                      <p className="text-sm text-slate-600">{job.availabilityType || metadata.availabilityType || "Not specified"}</p>
+                      <h3 className="text-sm font-medium text-foreground">Availability Type</h3>
+                      <p className="text-sm text-muted-foreground">{job.availabilityType || metadata.availabilityType || "Not specified"}</p>
                     </div>
                   </div>
                   <div className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-600 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                     <div>
-                      <h3 className="text-sm font-medium text-slate-900">Location</h3>
-                      <p className="text-sm text-slate-600">
+                      <h3 className="text-sm font-medium text-foreground">Location</h3>
+                      <p className="text-sm text-muted-foreground">
                         {job.address 
                           ? `${job.address}, ${job.city || ''}, ${job.state || ''} ${job.postalCode || ''}`
                           : job.location}
@@ -404,12 +405,12 @@ export default async function JobShowPage(props: { id: number }) {
                     </div>
                   </div>
                   <div className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-600 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                     </svg>
                     <div>
-                      <h3 className="text-sm font-medium text-slate-900">Religious Preference</h3>
-                      <p className="text-sm text-slate-600">
+                      <h3 className="text-sm font-medium text-foreground">Religious Preference</h3>
+                      <p className="text-sm text-muted-foreground">
                         {job.preferredReligion || 
                          metadata.preferences?.religion || 
                          metadata.preferenceFilters?.preferredReligion || 
@@ -418,101 +419,101 @@ export default async function JobShowPage(props: { id: number }) {
                     </div>
                   </div>
                   <div className="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-600 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted-foreground mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                     <div>
-                      <h3 className="text-sm font-medium text-slate-900">Number of People</h3>
-                      <p className="text-sm text-slate-600">{job.numberOfPeople || metadata.numberOfPeople || "Not specified"}</p>
+                      <h3 className="text-sm font-medium text-foreground">Number of People</h3>
+                      <p className="text-sm text-muted-foreground">{job.numberOfPeople || metadata.numberOfPeople || "Not specified"}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
-                <h2 className="text-xl font-semibold text-slate-800 mb-4">Availability Schedule</h2>
+              <div className="bg-white p-6 rounded-lg shadow-sm border border-border">
+                <h2 className="text-xl font-semibold text-foreground mb-4">Availability Schedule</h2>
                 <div className="space-y-3">
                   {availabilitySchedule.length > 0 ? (
                     availabilitySchedule.map((slot: any, idx: number) => (
-                      <div key={idx} className="flex items-center py-2 border-b border-slate-100 last:border-0">
-                        <div className="w-24 font-medium text-slate-700">{slot.day}</div>
-                        <div className="text-slate-600">{slot.startTime} - {slot.endTime}</div>
+                      <div key={idx} className="flex items-center py-2 border-b border-border last:border-0">
+                        <div className="w-24 font-medium text-foreground">{slot.day}</div>
+                        <div className="text-muted-foreground">{slot.startTime} - {slot.endTime}</div>
                         {slot.recurring && (
-                          <span className="ml-auto bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded">
+                          <span className="ml-auto bg-muted text-foreground text-xs px-2 py-1 rounded">
                             Recurring
                           </span>
                         )}
                       </div>
                     ))
                   ) : (
-                    <p className="text-slate-500 italic">No specific availability schedule provided</p>
+                    <p className="text-muted-foreground italic">No specific availability schedule provided</p>
                   )}
                 </div>
               </div>
             </div>
 
             <div className="space-y-6">
-              <div className="bg-white rounded-lg shadow-sm border border-slate-200">
-                <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
-                  <h2 className="font-semibold text-slate-800">Services Required</h2>
+              <div className="bg-white rounded-lg shadow-sm border border-border">
+                <div className="px-4 py-3 border-b border-border bg-muted/50">
+                  <h2 className="font-semibold text-foreground">Services Required</h2>
                 </div>
                 <div className="p-4">
-                  <ul className="divide-y divide-slate-200">
+                  <ul className="divide-y divide-border">
                     {services.map((service, idx) => (
                       <li key={idx} className="py-2 flex items-center">
-                        <svg className="h-5 w-5 text-green-500 mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <svg className="h-5 w-5 text-foreground mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
-                        <span className="text-slate-700">{service.name}</span>
+                        <span className="text-foreground">{service.name}</span>
                       </li>
                     ))}
                     {services.length === 0 && (
-                      <li className="py-2 text-sm text-slate-500 italic">No specific services required</li>
+                      <li className="py-2 text-sm text-muted-foreground italic">No specific services required</li>
                     )}
                   </ul>
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm border border-slate-200">
-                <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
-                  <h2 className="font-semibold text-slate-800">Professional Skills</h2>
+              <div className="bg-white rounded-lg shadow-sm border border-border">
+                <div className="px-4 py-3 border-b border-border bg-muted/50">
+                  <h2 className="font-semibold text-foreground">Professional Skills</h2>
                 </div>
                 <div className="p-4">
-                  <ul className="divide-y divide-slate-200">
+                  <ul className="divide-y divide-border">
                     {professionalSkills.map((skill, idx) => (
                       <li key={idx} className="py-2 flex items-center">
-                        <svg className="h-5 w-5 text-green-500 mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <svg className="h-5 w-5 text-foreground mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
-                        <span className="text-slate-700">{skill.name}</span>
+                        <span className="text-foreground">{skill.name}</span>
                       </li>
                     ))}
                     {professionalSkills.length === 0 && (
-                      <li className="py-2 text-sm text-slate-500 italic">No specific professional skills required</li>
+                      <li className="py-2 text-sm text-muted-foreground italic">No specific professional skills required</li>
                     )}
                   </ul>
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm border border-slate-200">
-                <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
-                  <h2 className="font-semibold text-slate-800">Contact & Verification</h2>
+              <div className="bg-white rounded-lg shadow-sm border border-border">
+                <div className="px-4 py-3 border-b border-border bg-muted/50">
+                  <h2 className="font-semibold text-foreground">Contact & Verification</h2>
                 </div>
                 <div className="p-4 space-y-3">
-                  <div className="text-sm text-slate-700">
-                    <span className="font-medium text-slate-800">Phone:</span> {job.phoneNumber || (metadata.phoneNumber as any) || "Not provided"}
+                  <div className="text-sm text-foreground">
+                    <span className="font-medium text-foreground">Phone:</span> {job.phoneNumber || (metadata.phoneNumber as any) || "Not provided"}
                   </div>
-                  <div className="text-sm text-slate-700">
-                    <span className="font-medium text-slate-800">Email:</span> {job.email || (metadata.email as any) || "Not provided"}
+                  <div className="text-sm text-foreground">
+                    <span className="font-medium text-foreground">Email:</span> {job.email || (metadata.email as any) || "Not provided"}
                   </div>
                   <div className="flex flex-wrap gap-2 pt-1">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs border ${job.isPhoneVerified ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-50 text-slate-600 border-slate-200"}`}>
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs border ${job.isPhoneVerified ? "bg-muted text-foreground border-primary" : "bg-muted/50 text-muted-foreground border-border"}`}>
                       {job.isPhoneVerified ? "Phone Verified" : "Phone Unverified"}
                     </span>
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs border ${job.isEmailVerified ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-50 text-slate-600 border-slate-200"}`}>
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs border ${job.isEmailVerified ? "bg-muted text-foreground border-primary" : "bg-muted/50 text-muted-foreground border-border"}`}>
                       {job.isEmailVerified ? "Email Verified" : "Email Unverified"}
                     </span>
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs border ${job.isBackgroundChecked ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-50 text-slate-600 border-slate-200"}`}>
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs border ${job.isBackgroundChecked ? "bg-muted text-foreground border-primary" : "bg-muted/50 text-muted-foreground border-border"}`}>
                       {job.isBackgroundChecked ? "Background Checked" : "No Background Check"}
                     </span>
                   </div>
@@ -520,13 +521,13 @@ export default async function JobShowPage(props: { id: number }) {
               </div>
 
               {((Array.isArray(job.petDetails) && job.petDetails.length > 0) || (Array.isArray(metadata.petDetails) && metadata.petDetails.length > 0)) && (
-                <div className="bg-white rounded-lg shadow-sm border border-slate-200">
-                  <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
-                    <h2 className="font-semibold text-slate-800">Pet Details</h2>
+                <div className="bg-white rounded-lg shadow-sm border border-border">
+                  <div className="px-4 py-3 border-b border-border bg-muted/50">
+                    <h2 className="font-semibold text-foreground">Pet Details</h2>
                   </div>
                   <div className="p-4 space-y-2">
                     {((job.petDetails as any[]) || (metadata.petDetails as any[]) || []).map((pd: any, idx: number) => (
-                      <div key={idx} className="text-sm text-slate-700 border-b last:border-0 border-slate-100 pb-2">
+                      <div key={idx} className="text-sm text-foreground border-b last:border-0 border-border pb-2">
                         {typeof pd === "string" ? pd : JSON.stringify(pd)}
                       </div>
                     ))}
@@ -534,31 +535,31 @@ export default async function JobShowPage(props: { id: number }) {
                 </div>
               )}
 
-              <div className="bg-muted rounded-lg shadow-sm border border-border/50 p-4 mb-6">
+              <div className="bg-muted rounded-lg shadow-sm border border-border p-4 mb-6">
                 <h3 className="font-semibold text-foreground mb-3">Preferences</h3>
                 <div className="space-y-4">
                   {(job.preferredReligion || metadata.preferences?.religion || metadata.preferenceFilters?.preferredReligion) && (
-                    <div className="px-3 py-2 bg-slate-50 rounded border border-slate-200">
-                      <span className="font-medium text-slate-700 block mb-1">Religion</span>
-                      <span className="text-slate-600">
+                    <div className="px-3 py-2 bg-muted/50 rounded border border-border">
+                      <span className="font-medium text-foreground block mb-1">Religion</span>
+                      <span className="text-muted-foreground">
                         {job.preferredReligion || metadata.preferences?.religion || metadata.preferenceFilters?.preferredReligion}
                       </span>
                     </div>
                   )}
                   
                   {(job.preferredMuslimSect) && (
-                    <div className="px-3 py-2 bg-slate-50 rounded border border-slate-200">
-                      <span className="font-medium text-slate-700 block mb-1">Muslim Sect</span>
-                      <span className="text-slate-600">{job.preferredMuslimSect}</span>
+                    <div className="px-3 py-2 bg-muted/50 rounded border border-border">
+                      <span className="font-medium text-foreground block mb-1">Muslim Sect</span>
+                      <span className="text-muted-foreground">{job.preferredMuslimSect}</span>
                     </div>
                   )}
                   
                   {((job.preferredLanguages && job.preferredLanguages.length > 0) || 
                     metadata.preferences?.languages?.length > 0 || 
                     metadata.preferenceFilters?.preferredLanguages?.length > 0) && (
-                    <div className="px-3 py-2 bg-slate-50 rounded border border-slate-200">
-                      <span className="font-medium text-slate-700 block mb-1">Languages</span>
-                      <span className="text-slate-600">
+                    <div className="px-3 py-2 bg-muted/50 rounded border border-border">
+                      <span className="font-medium text-foreground block mb-1">Languages</span>
+                      <span className="text-muted-foreground">
                         {(job.preferredLanguages && job.preferredLanguages.length > 0) 
                           ? job.preferredLanguages.join(', ') 
                           : (metadata.preferences?.languages?.length > 0
@@ -571,9 +572,9 @@ export default async function JobShowPage(props: { id: number }) {
                   {((job.preferredEthnicity && job.preferredEthnicity.length > 0) || 
                     metadata.preferences?.ethnicity?.length > 0 || 
                     metadata.preferenceFilters?.preferredEthnicity?.length > 0) && (
-                    <div className="px-3 py-2 bg-slate-50 rounded border border-slate-200">
-                      <span className="font-medium text-slate-700 block mb-1">Ethnicity</span>
-                      <span className="text-slate-600">
+                    <div className="px-3 py-2 bg-muted/50 rounded border border-border">
+                      <span className="font-medium text-foreground block mb-1">Ethnicity</span>
+                      <span className="text-muted-foreground">
                         {(job.preferredEthnicity && job.preferredEthnicity.length > 0)
                           ? job.preferredEthnicity.join(', ')
                           : (metadata.preferences?.ethnicity?.length > 0
@@ -592,15 +593,15 @@ export default async function JobShowPage(props: { id: number }) {
                    !metadata.preferenceFilters?.preferredReligion && 
                    !metadata.preferenceFilters?.preferredLanguages?.length && 
                    !metadata.preferenceFilters?.preferredEthnicity?.length && (
-                    <div className="text-slate-500 italic">No specific preferences provided</div>
+                    <div className="text-muted-foreground italic">No specific preferences provided</div>
                   )}
                 </div>
               </div>
 
-              <div className="bg-muted rounded-lg shadow-sm border border-border/50 p-4">
+              <div className="bg-muted rounded-lg shadow-sm border border-border p-4">
                 <h3 className="font-semibold text-foreground mb-3">Contact Options</h3>
                 <div className="space-y-3">
-                  <Link href="/my-profile" className="inline-flex w-full">
+                  <Link href={ROUTES.myCaregiverProfile} className="inline-flex w-full">
                     <Button className="w-full rounded-full">View Your Profile</Button>
                   </Link>
                   <Button variant="outline" className="w-full rounded-full">Message Care Seeker</Button>

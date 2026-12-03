@@ -1,5 +1,6 @@
 import { listForumPosts, getUsersPublic } from "@/server/db/queries";
 import { PostCard } from "./PostCard";
+import { EmptyState } from "@/components/layout/PageHeader";
 
 export async function ForumPostsList({
   categoryId,
@@ -20,13 +21,14 @@ export async function ForumPostsList({
   const authorById = new Map(authors.map((a) => [a.id, a]));
   if (posts.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border bg-card/70 backdrop-blur-sm p-8 text-center text-muted-foreground">
-        No posts found
-      </div>
+      <EmptyState
+        title="No posts found"
+        description={search ? "Try a different search term." : "Start the conversation by creating the first post."}
+      />
     );
   }
   return (
-    <div className="space-y-4">
+    <div className="divide-y rounded-lg border">
       {posts.map((p) => (
         <PostCard
           key={p.id}

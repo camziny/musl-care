@@ -1,6 +1,5 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Badge } from "@/components/ui/Badge";
 
 const categories = [
   "All",
@@ -30,10 +29,17 @@ export default function CategoryPills() {
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
       {categories.map((c) => (
-        <button key={c} onClick={() => setCategory(c)}>
-          <Badge className={`${active === c ? "bg-primary text-white" : "bg-accent/30 text-foreground"}`}>{c}</Badge>
+        <button
+          key={c}
+          onClick={() => setCategory(c)}
+          aria-pressed={active === c}
+          className={`shrink-0 rounded-md border px-3 py-1.5 text-sm transition-colors ${
+            active === c ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+          }`}
+        >
+          {c}
         </button>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { signInUrl } from "@/lib/routes";
 import { getForumPost, listForumComments, getUsersPublic } from "@/server/db/queries";
 import { addForumComment, toggleLikeComment, sendDirectMessage, reportContent } from "@/app/actions/forum";
 import { auth } from "@clerk/nextjs/server";
@@ -5,6 +6,12 @@ import { revalidatePath } from "next/cache";
 import { ClientCommentForm } from "@/app/forum/_components/ClientCommentForm";
 import { Button } from "@/components/ui/Button";
 import { LikeClientButton } from "@/app/forum/_components/LikeClientButton";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { format, formatDistanceToNow } from "date-fns";
+import { Avatar } from "@/components/ui/Avatar";
+import { fieldClass } from "@/components/ui/Field";
+import { PageContainer } from "@/components/layout/PageHeader";
 
 async function CommentForm({ postId, parentCommentId }: { postId: number; parentCommentId?: number | null }) {
   async function submit(formData: FormData) {
@@ -59,81 +66,91 @@ export default async function PostPage({ params }: { params: { id: string } }) {
     const key = String(parentId ?? 0);
     const arr = byParent[key] || [];
     return arr.map(c => (
-      <div key={c.id} className="rounded-xl border border-border bg-card/70 backdrop-blur-sm p-3 mt-3" style={{ marginLeft: depth * 16 }}>
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <div className="flex items-center gap-2">
+      <div key={c.id} className={depth > 0 ? "ml-4 border-l pl-4 sm:ml-6" : ""}>
+        <div className="py-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Avatar name={authorById.get(c.authorUserId)?.publicName} size={20} />
             <span className="font-medium text-foreground">{authorById.get(c.authorUserId)?.publicName ?? "User"}</span>
-            <span>•</span>
-            <span>{c.createdAt.toString()}</span>
+            <span>·</span>
+            <span>{formatDistanceToNow(new Date(c.createdAt), { addSuffix: true })}</span>
           </div>
-        </div>
-        <div className="whitespace-pre-wrap mt-2 text-foreground">{c.content}</div>
-        <div className="flex items-center gap-3 mt-2">
-          <form action={like}>
-            <input type="hidden" name="commentId" value={c.id} />
-            <LikeClientButton count={c.likeCount as any} />
-          </form>
-          <details>
-            <summary className="text-xs text-muted-foreground cursor-pointer">Report</summary>
-            <form action={reportComment} className="mt-2 space-y-2">
+          <div className="mt-2 whitespace-pre-wrap text-sm">{c.content}</div>
+          <div className="mt-2 flex items-start gap-4 text-xs">
+            <form action={like}>
               <input type="hidden" name="commentId" value={c.id} />
-              <input name="reason" className="w-full border border-border rounded-xl bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground" placeholder="Reason" />
-              <button className="text-xs bg-red-600 text-white rounded px-2 py-1">Submit</button>
+              <LikeClientButton count={c.likeCount as any} />
             </form>
-          </details>
-        </div>
-        <div className="mt-3 ml-4">
-          <details>
-            <summary className="text-xs text-muted-foreground cursor-pointer">Reply</summary>
-            <div className="mt-2">
-              <CommentForm postId={postId} parentCommentId={c.id} />
-            </div>
-          </details>
+            {userId && (
+              <details className="group">
+                <summary className="cursor-pointer list-none text-muted-foreground hover:text-foreground">Reply</summary>
+                <div className="mt-2 w-[min(32rem,80vw)]">
+                  <CommentForm postId={postId} parentCommentId={c.id} />
+                </div>
+              </details>
+            )}
+            <details>
+              <summary className="cursor-pointer list-none text-muted-foreground hover:text-foreground">Report</summary>
+              <form action={reportComment} className="mt-2 flex gap-2">
+                <input type="hidden" name="commentId" value={c.id} />
+                <input name="reason" className={fieldClass} placeholder="Reason" required />
+                <Button size="sm" variant="outline">Submit</Button>
+              </form>
+            </details>
+          </div>
         </div>
         {renderThread(c.id, depth + 1)}
       </div>
     ));
   }
+  const author = authorById.get(post.authorUserId);
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <div className="rounded-xl border border-border bg-card/70 backdrop-blur-sm p-5 mb-6">
+    <PageContainer className="max-w-3xl">
+      <Link href="/forum" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> Back to forum
+      </Link>
+      <article className="border-b pb-8">
         <div className="flex items-center gap-3">
-          <div className="rounded-full bg-muted text-foreground flex items-center justify-center font-semibold w-10 h-10">
-            <span className="text-xs">{(authorById.get(post.authorUserId)?.publicName || "U").slice(0,2).toUpperCase()}</span>
-          </div>
-          <div className="text-xs text-muted-foreground">
-            <div className="font-medium text-foreground">{authorById.get(post.authorUserId)?.publicName ?? "User"}</div>
-            <div>{post.createdAt.toString()}</div>
+          <Avatar name={author?.publicName} size={36} />
+          <div className="text-sm">
+            <div className="font-medium">{author?.publicName ?? "User"}</div>
+            <div className="text-xs text-muted-foreground">{format(new Date(post.createdAt), "MMM d, yyyy 'at' h:mm a")}</div>
           </div>
         </div>
-        <h1 className="text-3xl font-bold mt-3 mb-2 text-foreground tracking-tight">{post.title}</h1>
-        <div className="prose max-w-none whitespace-pre-wrap text-foreground">{post.content}</div>
-        {userId && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm text-muted-foreground">Message author</summary>
-            <form action={messageAuthor} className="mt-2 space-y-2">
-              <input type="hidden" name="recipient" value={post.authorUserId} />
-              <textarea name="content" className="w-full border border-border rounded-xl bg-background px-3 py-2 h-24 text-foreground placeholder:text-muted-foreground" placeholder="Write a private message" />
-              <Button className="text-xs px-3 py-1">Send</Button>
+        <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">{post.title}</h1>
+        <div className="mt-4 whitespace-pre-wrap leading-relaxed">{post.content}</div>
+        <div className="mt-6 flex flex-wrap items-start gap-4 text-sm">
+          {userId && (
+            <details>
+              <summary className="cursor-pointer list-none text-muted-foreground hover:text-foreground">Message author</summary>
+              <form action={messageAuthor} className="mt-3 w-[min(32rem,85vw)] space-y-2">
+                <input type="hidden" name="recipient" value={post.authorUserId} />
+                <textarea name="content" className={`${fieldClass} h-24`} placeholder="Write a private message" required />
+                <Button size="sm">Send</Button>
+              </form>
+            </details>
+          )}
+          <details>
+            <summary className="cursor-pointer list-none text-muted-foreground hover:text-foreground">Report post</summary>
+            <form action={reportPost} className="mt-3 flex w-[min(32rem,85vw)] gap-2">
+              <input name="reason" className={fieldClass} placeholder="Reason" required />
+              <Button size="sm" variant="outline">Submit</Button>
             </form>
           </details>
-        )}
-        <details className="mt-2">
-          <summary className="cursor-pointer text-sm text-muted-foreground">Report post</summary>
-          <form action={reportPost} className="mt-2 space-y-2">
-            <input name="reason" className="w-full border border-border rounded-xl bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground" placeholder="Reason" />
-            <Button variant="destructive" className="text-xs px-2 py-1">Submit</Button>
-          </form>
-        </details>
-      </div>
-      <div className="space-y-6">
+        </div>
+      </article>
+      <section className="pt-8">
+        <h2 className="mb-4 font-medium">
+          {comments.length} {comments.length === 1 ? "comment" : "comments"}
+        </h2>
         {userId ? (
           <CommentForm postId={postId} />
         ) : (
-          <div className="rounded-xl border border-border bg-card/70 backdrop-blur-sm p-4 text-sm text-muted-foreground">Sign in to join the discussion. <a href="/sign-in" className="underline">Sign in</a></div>
+          <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">
+            <Link href={signInUrl(`/forum/p/${postId}`)} className="font-medium text-foreground underline underline-offset-4">Sign in</Link> to join the discussion.
+          </div>
         )}
-        {renderThread(null, 0)}
-      </div>
-    </div>
+        <div className="mt-4 divide-y">{renderThread(null, 0)}</div>
+      </section>
+    </PageContainer>
   );
 }

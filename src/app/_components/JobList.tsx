@@ -1,8 +1,11 @@
+import { ROUTES, signInUrl } from "@/lib/routes";
 import { getJobListings } from "@/server/db/queries";
 import Link from "next/link";
 import { currentUser } from "@clerk/nextjs/server";
-import DeleteJobButton from "../_components/DeleteJobButton";
-import Image from "next/image";
+import { MapPin, Calendar, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { format } from "date-fns";
 import dynamic from "next/dynamic";
 const SafeImage = dynamic(() => import('@/components/ui/SafeImage'), { ssr: false });
@@ -240,161 +243,72 @@ export default async function JobList() {
     }
   }));
 
-  const generatePageTitle = (job: EnhancedJob) => {
-    if (job.title.includes("Untitled") || job.title.includes("Looking for")) {
-      const careType = job.careType || "Care";
-      const location = job.location?.split(",")?.[0] || "";
-      return `${careType} Needed ${location ? `in ${location}` : ""}`.trim();
-    }
-    return job.title;
-  };
-
   return (
-    <div className="bg-gradient-to-b from-muted to-background min-h-screen pb-16">
-      <div className="z-10 w-full max-w-5xl mx-auto pt-4 sm:pt-6 md:pt-8 pb-6 sm:pb-8 px-4 sm:px-6">
-        <div className="flex flex-col items-center mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground text-center mb-2 sm:mb-3">Care Requests</h1>
-          <p className="text-muted-foreground text-center mb-5 sm:mb-6 max-w-2xl text-sm sm:text-base px-2">
-            Browse available care requests or post your own care needs to find the perfect caregiver match.
-          </p>
-        </div>
-        
-        {enhancedJobs.length > 0 ? (
-          <div className="space-y-4">
-            {enhancedJobs.map((job) => (
-              <Link
-                key={job.id}
-                href={`/jobs/${job.id}`}
-                className="block"
-              >
-                <div className="bg-card/70 backdrop-blur-sm shadow rounded-xl overflow-hidden border border-border/50 hover:shadow-md transition-all duration-200 hover:-translate-y-1 transform">
-                  <div className="flex flex-row">
-                    <div className="w-1/5 sm:w-1/6 bg-gradient-to-br from-secondary/10 to-secondary/20 flex items-center justify-center p-3 sm:p-4 self-stretch">
-                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-primary/20 shadow-md bg-card flex items-center justify-center relative hover:shadow-lg transition-all duration-200">
-                        <SafeImage 
-                          src={getGuardianImage(job)}
-                          alt={job.careType || "Care"}
-                          className="object-cover hover:scale-105 transition-transform duration-200"
-                          fallbackSrc={getCareTypeIcon(job.careType)}
-                          fill
-                          sizes="(max-width: 640px) 80px, 96px"
-                          quality={80}
-                          unoptimized={true}
-                          priority={job.id < 3}
-                        />
-                      </div>
-                    </div>
+    <PageContainer className="max-w-4xl">
+      <PageHeader
+        title="Care Requests"
+        description="Browse available care requests or post your own care needs to find the perfect caregiver match."
+        actions={
+          <Button asChild>
+            <Link href={user ? ROUTES.findCare : signInUrl(ROUTES.findCare)}>Post a request</Link>
+          </Button>
+        }
+      />
 
-                    <div className="flex-1 p-4 pl-3 sm:pl-4">
-                      <div className="mb-2 text-lg font-medium text-foreground group-hover:text-primary transition-colors">
-                        {job.title}
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 mb-2">
-                        {job.careType && (
-                          <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-                            {job.careType}
-                          </span>
-                        )}
-                        {job.availabilityType && (
-                          <span className="inline-flex items-center rounded-full bg-secondary/10 px-2 py-1 text-xs font-medium text-secondary">
-                            {job.availabilityType}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center text-sm text-muted-foreground mb-2">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 mr-1"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                        </svg>
-                        {job.location}
-                      </div>
-
-                      <div className="flex items-center text-xs text-muted-foreground">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 mr-1"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                          />
-                        </svg>
-                        Posted {format(job.datePosted, "MMM d, yyyy")}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col items-center justify-center px-4 bg-muted text-muted-foreground">
-                      <svg 
-                        xmlns="http://www.w3.org/2000/svg" 
-                        className="h-6 w-6" 
-                        fill="none" 
-                        viewBox="0 0 24 24" 
-                        stroke="currentColor"
-                      >
-                        <path 
-                          strokeLinecap="round" 
-                          strokeLinejoin="round" 
-                          strokeWidth={2} 
-                          d="M9 5l7 7-7 7" 
-                        />
-                      </svg>
-                    </div>
-                  </div>
+      {enhancedJobs.length > 0 ? (
+        <ul className="divide-y rounded-lg border">
+          {enhancedJobs.map((job) => (
+            <li key={job.id}>
+              <Link href={`/jobs/${job.id}`} className="group flex items-center gap-4 p-4 transition-colors hover:bg-muted/50 sm:p-5">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-muted sm:h-14 sm:w-14">
+                  <SafeImage
+                    src={getGuardianImage(job)}
+                    alt={job.careType || "Care"}
+                    className="object-cover"
+                    fallbackSrc={getCareTypeIcon(job.careType)}
+                    fill
+                    sizes="56px"
+                    unoptimized={true}
+                    priority={job.id < 3}
+                  />
                 </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium underline-offset-4 group-hover:underline">{job.title}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" />
+                      {job.location}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5" />
+                      {format(job.datePosted, "MMM d, yyyy")}
+                    </span>
+                  </div>
+                  {(job.careType || job.availabilityType) && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {job.careType && <Badge>{job.careType}</Badge>}
+                      {job.availabilityType && <Badge>{job.availabilityType}</Badge>}
+                    </div>
+                  )}
+                </div>
+                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
               </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-10 sm:py-12 bg-card/70 backdrop-blur-sm rounded-lg shadow-sm border border-border/50 mx-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 sm:h-10 sm:w-10 mx-auto text-muted-foreground mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            <h3 className="text-base sm:text-lg font-medium text-foreground mb-1.5 sm:mb-2">No care requests yet</h3>
-            <p className="text-muted-foreground text-xs sm:text-sm mb-4 sm:mb-5">Be the first to post a care request</p>
-            
-            {user ? (
-              <Link href="/looking-for-care" className="inline-flex">
-                <span className="w-full inline-flex items-center justify-center">
-                  <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ring-offset-background bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
-                    Post Your Care Request
-                  </button>
-                </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          title="No care requests yet"
+          description="Be the first to post a care request"
+          action={
+            <Button asChild>
+              <Link href={user ? ROUTES.findCare : signInUrl(ROUTES.findCare)}>
+                {user ? "Post Your Care Request" : "Sign In to Post Care Requests"}
               </Link>
-            ) : (
-              <Link href="/sign-in" className="inline-flex">
-                <span className="w-full inline-flex items-center justify-center">
-                  <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ring-offset-background bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
-                    Sign In to Post Care Requests
-                  </button>
-                </span>
-              </Link>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+            </Button>
+          }
+        />
+      )}
+    </PageContainer>
   );
 }

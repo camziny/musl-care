@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { db } from "@/server/db/schema";
 import { eq } from "drizzle-orm";
 import { businesses } from "@/server/db/schema";
@@ -7,21 +8,19 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { getCategoryPlaceholder } from "../_components/placeholders";
 
-export async function generateStaticParams() {
-  return [];
-}
+export const dynamic = "force-dynamic";
 
 export default async function BusinessProfile({ params }: { params: { slug: string } }) {
   const row = await db.query.businesses.findFirst({ where: (m, { eq }) => eq(m.slug, params.slug) });
   if (!row || row.status !== "approved") {
-    return <div className="mx-auto max-w-4xl px-4 py-10">Not found</div>;
+    notFound();
   }
   await incrementBusinessViews(params.slug);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
-      <Card className="overflow-hidden rounded-2xl">
-        <div className="aspect-[16/9] w-full overflow-hidden bg-gray-50">
+      <Card className="overflow-hidden">
+        <div className="aspect-[16/9] w-full overflow-hidden bg-muted">
           {row.imageUrl ? (
             <SafeImage src={row.imageUrl} alt={row.name} width={1200} height={675} className="h-full w-full object-cover" />
           ) : (
@@ -37,10 +36,10 @@ export default async function BusinessProfile({ params }: { params: { slug: stri
           {row.description ? <p className="whitespace-pre-wrap text-foreground/90 leading-relaxed">{row.description}</p> : null}
           <div className="grid gap-3 sm:grid-cols-2">
             {row.website ? (
-              <a className="text-primary underline" href={row.website} target="_blank" rel="noreferrer">Website</a>
+              <a className="underline underline-offset-4 hover:text-muted-foreground" href={row.website} target="_blank" rel="noreferrer">Website</a>
             ) : null}
             {row.contactEmail ? (
-              <a className="text-primary underline" href={`mailto:${row.contactEmail}`}>{row.contactEmail}</a>
+              <a className="underline underline-offset-4 hover:text-muted-foreground" href={`mailto:${row.contactEmail}`}>{row.contactEmail}</a>
             ) : null}
             {row.contactPhone ? <div>{row.contactPhone}</div> : null}
           </div>

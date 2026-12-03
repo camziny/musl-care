@@ -6,7 +6,7 @@ export default function BusinessList({ items }: { items: Array<{ slug: string; n
   return (
     <div className="space-y-3">
       {items.map((b) => (
-        <Link key={b.slug} href={`/businesses/${b.slug}`} className="block rounded-xl border bg-card hover:shadow-md transition">
+        <Link key={b.slug} href={`/businesses/${b.slug}`} className="block rounded-lg border bg-card transition-colors hover:border-foreground/20">
           <div className="flex items-center justify-between p-4">
             <div>
               <div className="flex items-center gap-3">

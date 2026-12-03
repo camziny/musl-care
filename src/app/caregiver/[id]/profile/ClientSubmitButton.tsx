@@ -8,7 +8,7 @@ export default function ClientSubmitButton() {
     <div className="mt-8">
       <button
         type="submit"
-        className="inline-flex items-center justify-center bg-slate-900 text-white py-3 px-6 rounded-md hover:bg-slate-800 transition disabled:opacity-60 disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center bg-primary text-white py-3 px-6 rounded-md hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
         disabled={pending}
         onClick={() => {
           setTimeout(() => toast.success("Profile updated"), 0);

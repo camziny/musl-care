@@ -35,11 +35,11 @@ export function ForumSearch({ placeholder = "Search posts" }: { placeholder?: st
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-card/70 backdrop-blur-sm px-3 py-2 focus-within:ring-2 focus-within:ring-primary/30">
+      <div className="flex items-center gap-2 h-10 rounded-md border border-input bg-background px-3 shadow-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input
           aria-label="Search forum posts"
-          className="flex-1 outline-none text-sm text-foreground placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground"
           placeholder={placeholder}
           value={value}
           onChange={(e) => setValue(e.target.value)}

@@ -75,7 +75,7 @@ const LanguageSelect: React.FC<LanguageSelectProps> = ({
   return (
     <div>
       <Select onValueChange={handleLanguageChange}>
-        <SelectTrigger className="w-full bg-stone-100">
+        <SelectTrigger className="w-full bg-muted">
           <SelectValue placeholder="Select languages" />
         </SelectTrigger>
         <SelectContent>
@@ -90,12 +90,12 @@ const LanguageSelect: React.FC<LanguageSelectProps> = ({
         {selectedLanguageOptions.map((language) => (
           <div
             key={language.value}
-            className="flex items-center bg-gray-200 text-gray-800 px-2 py-1 rounded"
+            className="flex items-center bg-muted text-foreground px-2 py-1 rounded"
           >
             {language.label}
             <button
               type="button"
-              className="ml-1 text-red-500"
+              className="ml-1 text-muted-foreground hover:text-foreground"
               onClick={() => handleRemoveLanguage(language.value)}
             >
               x

@@ -2,6 +2,7 @@ import { searchBusinesses } from "@/app/actions/businesses";
 import BusinessGrid from "./BusinessGrid";
 import BusinessList from "./BusinessList";
 import Pagination from "./Pagination";
+import { EmptyState } from "@/components/layout/PageHeader";
 
 export default async function Results({
   params,
@@ -13,7 +14,7 @@ export default async function Results({
   const { items, totalPages } = await searchBusinesses(params);
   if (items.length === 0) {
     return (
-      <div className="rounded-md border bg-gray-50 p-6 text-sm text-gray-600">No businesses found. Try adjusting your filters.</div>
+      <EmptyState title="No businesses found" description="Try adjusting your filters." />
     );
   }
   return (

@@ -116,8 +116,8 @@ const DayAvailabilitySelect: React.FC<DayAvailabilitySelectProps> = ({
             <div
               className={`flex items-center justify-center w-8 h-8 rounded-full border ${
                 selectedTimes.includes(time)
-                  ? "bg-red-500 text-white border-red-500"
-                  : "bg-gray-100 text-gray-600 border-gray-300"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted text-muted-foreground border-input"
               }`}
             >
               {selectedTimes.includes(time) && (

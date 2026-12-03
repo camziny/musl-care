@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 export default function Contact() {
   return (
     <section className="relative py-20">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-muted to-background" />
+      <div className="absolute inset-0 -z-10" />
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto text-center mb-12">
           <h1 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight text-foreground">Contact Us</h1>
@@ -19,24 +19,24 @@ export default function Contact() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="text-lg font-semibold text-foreground mb-4">Send us a message</h2>
               <form className="grid grid-cols-1 md:grid-cols-2 gap-4" method="post" action="#">
                 <div className="col-span-1">
                   <label className="block text-sm text-muted-foreground mb-1">Full name</label>
-                  <input className="w-full rounded-md border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" placeholder="Jane Doe" />
+                  <input className="w-full rounded-md border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Jane Doe" />
                 </div>
                 <div className="col-span-1">
                   <label className="block text-sm text-muted-foreground mb-1">Email</label>
-                  <input type="email" className="w-full rounded-md border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" placeholder="jane@example.com" />
+                  <input type="email" className="w-full rounded-md border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" placeholder="jane@example.com" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm text-muted-foreground mb-1">Subject</label>
-                  <input className="w-full rounded-md border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" placeholder="How can we help?" />
+                  <input className="w-full rounded-md border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" placeholder="How can we help?" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm text-muted-foreground mb-1">Message</label>
-                  <textarea className="w-full rounded-md border border-border px-3 py-2 text-sm h-32 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30" placeholder="Share a few details..." />
+                  <textarea className="w-full rounded-md border border-border px-3 py-2 text-sm h-32 resize-none focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Share a few details..." />
                 </div>
                 <div className="md:col-span-2 flex items-center justify-between">
                   <p className="text-xs text-muted-foreground">This form is a demo. For urgent inquiries, email us directly.</p>
@@ -50,7 +50,7 @@ export default function Contact() {
               </form>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="text-lg font-semibold text-foreground mb-4">Operating hours (EST)</h2>
               <dl className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm text-foreground">
                 <div className="flex items-center justify-between rounded-md bg-muted px-3 py-2"><dt>Mon</dt><dd>9am – 5pm</dd></div>
@@ -65,7 +65,7 @@ export default function Contact() {
           </div>
 
           <div className="space-y-6">
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="text-lg font-semibold text-foreground mb-4">Get in touch</h2>
               <ul className="space-y-4 text-sm">
                 <li className="flex items-center gap-3">
@@ -87,19 +87,19 @@ export default function Contact() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="text-lg font-semibold text-foreground mb-4">Follow us</h2>
               <div className="flex items-center gap-3">
-                <Link href="#" aria-label="Facebook" className="rounded-full border border-border p-2 hover:bg-accent/10"><Facebook className="h-4 w-4 text-muted-foreground" /></Link>
-                <Link href="#" aria-label="Twitter" className="rounded-full border border-border p-2 hover:bg-accent/10"><Twitter className="h-4 w-4 text-muted-foreground" /></Link>
-                <Link href="#" aria-label="Instagram" className="rounded-full border border-border p-2 hover:bg-accent/10"><Instagram className="h-4 w-4 text-muted-foreground" /></Link>
-                <Link href="#" aria-label="LinkedIn" className="rounded-full border border-border p-2 hover:bg-accent/10"><Linkedin className="h-4 w-4 text-muted-foreground" /></Link>
+                <Link href="#" aria-label="Facebook" className="rounded-full border border-border p-2 hover:bg-accent"><Facebook className="h-4 w-4 text-muted-foreground" /></Link>
+                <Link href="#" aria-label="Twitter" className="rounded-full border border-border p-2 hover:bg-accent"><Twitter className="h-4 w-4 text-muted-foreground" /></Link>
+                <Link href="#" aria-label="Instagram" className="rounded-full border border-border p-2 hover:bg-accent"><Instagram className="h-4 w-4 text-muted-foreground" /></Link>
+                <Link href="#" aria-label="LinkedIn" className="rounded-full border border-border p-2 hover:bg-accent"><Linkedin className="h-4 w-4 text-muted-foreground" /></Link>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="text-lg font-semibold text-foreground mb-4">Our location</h2>
-              <div className="aspect-[4/3] w-full rounded-lg bg-gradient-to-br from-muted to-accent/30" />
+              <div className="aspect-[4/3] w-full rounded-lg" />
               <p className="mt-3 text-xs text-muted-foreground">Map placeholder</p>
             </div>
           </div>

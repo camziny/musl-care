@@ -3,6 +3,7 @@ import BusinessFilters from "./_components/BusinessFilters";
 import Results from "./_components/Results";
 import ListGridToggle from "./_components/ListGridToggle";
 import CategoryPills from "./_components/CategoryPills";
+import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import MobileFiltersDrawer from "./_components/MobileFiltersDrawer";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +25,9 @@ export default async function BusinessesPage({ searchParams }: { searchParams: R
   const view = (typeof searchParams.view === "string" ? searchParams.view : "grid") as "grid" | "list";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Community Business Directory</h1>
-      </div>
-      <div className="rounded-2xl border border-border bg-background px-4 py-4 space-y-3">
+    <PageContainer className="space-y-6">
+      <PageHeader title="Community Business Directory" className="mb-0" />
+      <div className="space-y-4">
         <div className="grid gap-3 md:grid-cols-4">
           <div className="md:col-span-3">
             <BusinessSearch />
@@ -47,7 +46,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: R
         <BusinessFilters />
       </div>
       <Results params={params} view={view} />
-    </div>
+    </PageContainer>
   );
 }
 

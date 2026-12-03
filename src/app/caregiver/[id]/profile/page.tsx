@@ -1,3 +1,4 @@
+import { ROUTES, signInUrl } from "@/lib/routes";
 import {
   getCaregiverByClerkUserId,
   deleteCareGiver,
@@ -21,6 +22,9 @@ import {
 import { auth } from "@clerk/nextjs/server";
 import Image from "next/image";
 import ClientSubmitButton from "./ClientSubmitButton";
+import { fieldClass } from "@/components/ui/Field";
+import { Button } from "@/components/ui/Button";
+import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 
 export default async function CareGiverSettings({
   params,
@@ -29,7 +33,7 @@ export default async function CareGiverSettings({
 }) {
   const { userId: clerkUserId } = auth();
   if (!clerkUserId) {
-    redirect("/login");
+    redirect(signInUrl(ROUTES.myCaregiverProfile));
   }
   const careGiver = await getCaregiverByClerkUserId(clerkUserId);
   
@@ -60,9 +64,9 @@ export default async function CareGiverSettings({
   const availability = (careGiver.availability as AvailabilityTime[] || []);
 
   return (
-    <div className="flex justify-center pb-20">
-      <div className="w-full max-w-5xl bg-white p-6 border border-gray-300 rounded-lg shadow-lg">
-        <h1 className="text-2xl font-bold mb-8 text-center">Edit Your Caregiver Profile</h1>
+    <PageContainer className="max-w-4xl pb-20">
+      <div>
+        <PageHeader title="Edit Your Caregiver Profile" />
         
         <form
           action={async (formData) => {
@@ -205,14 +209,14 @@ export default async function CareGiverSettings({
                       className="object-cover h-48 w-48 rounded-full"
                     />
                   ) : (
-                    <div className="h-48 w-48 bg-gray-200 rounded-full flex items-center justify-center">
-                      <span className="text-gray-500">No Image</span>
+                    <div className="h-48 w-48 bg-muted rounded-full flex items-center justify-center">
+                      <span className="text-muted-foreground">No Image</span>
                     </div>
                   )}
                   <div className="mt-6 w-full">
                     <label
                       htmlFor="imageUrl"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-foreground mb-2"
                     >
                       Update Profile Picture
                     </label>
@@ -229,7 +233,7 @@ export default async function CareGiverSettings({
                   <div>
                     <label
                       htmlFor="name"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="block text-sm font-medium text-foreground mb-1"
                     >
                       Name
                     </label>
@@ -239,14 +243,14 @@ export default async function CareGiverSettings({
                       name="name"
                       defaultValue={careGiver.name}
                       autoComplete="name"
-                      className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={fieldClass}
                       required
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="phoneNumber"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="block text-sm font-medium text-foreground mb-1"
                     >
                       Phone Number
                     </label>
@@ -256,7 +260,7 @@ export default async function CareGiverSettings({
                       name="phoneNumber"
                       defaultValue={careGiver.phoneNumber}
                       autoComplete="tel"
-                      className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={fieldClass}
                       required
                     />
                   </div>
@@ -264,7 +268,7 @@ export default async function CareGiverSettings({
                 <div className="mt-4">
                   <label
                     htmlFor="description"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-foreground mb-1"
                   >
                     Description
                   </label>
@@ -272,7 +276,7 @@ export default async function CareGiverSettings({
                     id="description"
                     name="description"
                     defaultValue={careGiver.description}
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full h-20 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`${fieldClass} h-20`}
                     required
                   />
                 </div>
@@ -284,7 +288,7 @@ export default async function CareGiverSettings({
                   id="aboutMe"
                   name="aboutMe"
                   defaultValue={careGiver.aboutMe || ""}
-                  className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={`${fieldClass} h-32`}
                   placeholder="Tell clients about yourself, your background, and what makes you a great caregiver..."
                 />
               </div>
@@ -296,14 +300,14 @@ export default async function CareGiverSettings({
             <h2 className="text-xl font-semibold mb-4">Care Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Care Type
                 </label>
                 <select
                   id="careType"
                   name="careType"
                   defaultValue={careGiver.careType || ""}
-                  className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={fieldClass}
                 >
                   <option value="">Select care type</option>
                   <option value="Child Care">Child Care</option>
@@ -313,14 +317,14 @@ export default async function CareGiverSettings({
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Care Capacity
                 </label>
                 <select
                   id="careCapacity"
                   name="careCapacity"
                   defaultValue={careGiver.careCapacity || ""}
-                  className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={fieldClass}
                 >
                   <option value="">Select capacity</option>
                   <option value="Only one">Only one</option>
@@ -329,14 +333,14 @@ export default async function CareGiverSettings({
               </div>
                 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Term of Care
                 </label>
                 <select
                   id="termOfCare"
                   name="termOfCare"
                   defaultValue={careGiver.termOfCare || ""}
-                  className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={fieldClass}
                 >
                   <option value="">Select term</option>
                   <option value="Long term caregiver">Long term caregiver</option>
@@ -346,7 +350,7 @@ export default async function CareGiverSettings({
             </div>
             
             <div className="mt-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Ages Served
               </label>
               <select
@@ -354,7 +358,7 @@ export default async function CareGiverSettings({
                 name="agesServed"
                 multiple
                 defaultValue={careGiver.agesServed || []}
-                className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={`${fieldClass} h-32`}
               >
                 <option value="Infant (0-1)">Infant (0-1)</option>
                 <option value="Toddler (1-3)">Toddler (1-3)</option>
@@ -364,7 +368,7 @@ export default async function CareGiverSettings({
                 <option value="Adult (18-65)">Adult (18-65)</option>
                 <option value="Senior (65+)">Senior (65+)</option>
               </select>
-              <p className="text-xs text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
+              <p className="text-xs text-muted-foreground mt-1">Hold Ctrl/Cmd to select multiple</p>
             </div>
           </div>
           
@@ -373,7 +377,7 @@ export default async function CareGiverSettings({
             <h2 className="text-xl font-semibold mb-4">Experience & Rates</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Years Experience
                 </label>
                 <input
@@ -382,17 +386,17 @@ export default async function CareGiverSettings({
                   name="yearsExperience"
                   defaultValue={careGiver.yearsExperience || 0}
                   min="0"
-                  className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={fieldClass}
                 />
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Hourly Rate (Min)
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="text-gray-500">$</span>
+                    <span className="text-muted-foreground">$</span>
                   </div>
                   <input
                     type="number"
@@ -401,18 +405,18 @@ export default async function CareGiverSettings({
                     defaultValue={careGiver.hourlyRateMin || 0}
                     min="0"
                     step="0.5"
-                    className="pl-8 border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`${fieldClass} pl-8`}
                   />
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Hourly Rate (Max)
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span className="text-gray-500">$</span>
+                    <span className="text-muted-foreground">$</span>
                   </div>
                   <input
                     type="number"
@@ -421,7 +425,7 @@ export default async function CareGiverSettings({
                     defaultValue={careGiver.hourlyRateMax || 0}
                     min="0"
                     step="0.5"
-                    className="pl-8 border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`${fieldClass} pl-8`}
                   />
                 </div>
               </div>
@@ -432,14 +436,14 @@ export default async function CareGiverSettings({
             <h2 className="text-xl font-semibold mb-4">Background</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Religion
                 </label>
                 <select
                   id="religion"
                   name="religion"
                   defaultValue={careGiver.religion || ""}
-                  className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={fieldClass}
                 >
                   <option value="">Select religion</option>
                   <option value="Muslim">Muslim</option>
@@ -454,7 +458,7 @@ export default async function CareGiverSettings({
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Sect of Islam
                 </label>
                 <SectSelect inputId="sect" selectedSect={careGiver.sect} />
@@ -462,7 +466,7 @@ export default async function CareGiverSettings({
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Ethnic Background
                 </label>
                 <EthnicBackgroundSelect
@@ -474,7 +478,7 @@ export default async function CareGiverSettings({
             </div>
             
             <div className="mt-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Languages
               </label>
               <LanguageSelect
@@ -489,7 +493,7 @@ export default async function CareGiverSettings({
             <h2 className="text-xl font-semibold mb-4">Availability</h2>
             
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Availability Type
               </label>
               <div className="flex flex-wrap gap-4">
@@ -500,7 +504,7 @@ export default async function CareGiverSettings({
                       name="availabilityType"
                       value={type}
                       defaultChecked={careGiver.availabilityType === type}
-                      className="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                      className="h-4 w-4 text-foreground border-input focus:ring-ring"
                     />
                     <span className="ml-2">{type}</span>
                   </label>
@@ -509,18 +513,18 @@ export default async function CareGiverSettings({
             </div>
             
             <div className="space-y-6">
-              <h3 className="font-medium text-gray-700 mb-3">Weekly Schedule</h3>
+              <h3 className="font-medium text-foreground mb-3">Weekly Schedule</h3>
               
               {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(day => {
                 const timeSlot = availability.find(a => a.day === day);
                 const hasTimeSlot = timeSlot && timeSlot.startTime && timeSlot.endTime;
                 
                 return (
-                  <div key={day} className="border border-gray-200 rounded-lg p-4">
+                  <div key={day} className="border border-border rounded-lg p-4">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="font-medium">{day}</h4>
                       {hasTimeSlot && (
-                        <div className="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
+                        <div className="bg-muted text-foreground text-sm px-3 py-1 rounded-full">
                           {formatTimeDisplay(timeSlot.startTime, timeSlot.endTime)}
                         </div>
                       )}
@@ -528,13 +532,13 @@ export default async function CareGiverSettings({
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-foreground mb-1">
                           Start Time
                         </label>
                         <select
                           name={`start-${day}`}
                           defaultValue={timeSlot?.startTime || ""}
-                          className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className={fieldClass}
                         >
                           <option value="">Not Available</option>
                           {Array.from({length: 24}).map((_, i) => (
@@ -548,13 +552,13 @@ export default async function CareGiverSettings({
                       </div>
                       
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-foreground mb-1">
                           End Time
                         </label>
                         <select
                           name={`end-${day}`}
                           defaultValue={timeSlot?.endTime || ""}
-                          className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className={fieldClass}
                         >
                           <option value="">Not Available</option>
                           {Array.from({length: 24}).map((_, i) => (
@@ -618,8 +622,8 @@ export default async function CareGiverSettings({
                     className={`
                       flex items-center p-3 rounded-lg cursor-pointer transition-all
                       border ${isActive 
-                        ? 'bg-blue-500 text-white border-blue-500' 
-                        : 'bg-white border-gray-200 hover:bg-gray-50'}
+                        ? 'bg-primary text-white border-primary' 
+                        : 'bg-white border-border hover:bg-muted/50'}
                     `}
                   >
                     <input
@@ -646,11 +650,11 @@ export default async function CareGiverSettings({
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-medium text-gray-700 mb-3">Health Information</h3>
+                <h3 className="font-medium text-foreground mb-3">Health Information</h3>
                 <div className="space-y-3">
                   <label className={`
                     flex items-center p-3 rounded-lg cursor-pointer transition-all border
-                    ${Boolean(careGiver.isVaccinated) ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-gray-200 hover:bg-gray-50'}
+                    ${Boolean(careGiver.isVaccinated) ? 'bg-primary text-white border-primary' : 'bg-white border-border hover:bg-muted/50'}
                   `}>
                     <input
                       type="checkbox"
@@ -669,7 +673,7 @@ export default async function CareGiverSettings({
                   
                   <label className={`
                     flex items-center p-3 rounded-lg cursor-pointer transition-all border
-                    ${Boolean(careGiver.isSmoker) ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-gray-200 hover:bg-gray-50'}
+                    ${Boolean(careGiver.isSmoker) ? 'bg-primary text-white border-primary' : 'bg-white border-border hover:bg-muted/50'}
                   `}>
                     <input
                       type="checkbox"
@@ -689,7 +693,7 @@ export default async function CareGiverSettings({
               </div>
               
               <div>
-                <h3 className="font-medium text-gray-700 mb-3">Professional Skills</h3>
+                <h3 className="font-medium text-foreground mb-3">Professional Skills</h3>
                 <div className="space-y-3">
                   {[
                     { key: "firstAidTraining", label: "First Aid Training", icon: "🩹" },
@@ -706,8 +710,8 @@ export default async function CareGiverSettings({
                         className={`
                           flex items-center p-3 rounded-lg cursor-pointer transition-all border
                           ${hasSkill 
-                            ? 'bg-blue-500 text-white border-blue-500' 
-                            : 'bg-white border-gray-200 hover:bg-gray-50'}
+                            ? 'bg-primary text-white border-primary' 
+                            : 'bg-white border-border hover:bg-muted/50'}
                         `}
                       >
                         <input
@@ -735,7 +739,7 @@ export default async function CareGiverSettings({
             <h2 className="text-xl font-semibold mb-4">Address Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Address
                 </label>
                   <input
@@ -744,12 +748,12 @@ export default async function CareGiverSettings({
                     name="address"
                     defaultValue={careGiver.address}
                     autoComplete="street-address"
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={fieldClass}
                   />
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   City
                 </label>
                   <input
@@ -758,12 +762,12 @@ export default async function CareGiverSettings({
                     name="city"
                     defaultValue={careGiver.city}
                     autoComplete="address-level2"
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={fieldClass}
                   />
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   State
                 </label>
                   <input
@@ -772,12 +776,12 @@ export default async function CareGiverSettings({
                     name="state"
                     defaultValue={careGiver.state}
                     autoComplete="address-level1"
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={fieldClass}
                   />
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Postal Code
                 </label>
                   <input
@@ -786,12 +790,12 @@ export default async function CareGiverSettings({
                     name="postalCode"
                     defaultValue={careGiver.postalCode}
                     autoComplete="postal-code"
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={fieldClass}
                   />
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Country
                 </label>
                   <input
@@ -800,7 +804,7 @@ export default async function CareGiverSettings({
                     name="country"
                     defaultValue={careGiver.country}
                     autoComplete="country-name"
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={fieldClass}
                   />
               </div>
             </div>
@@ -814,7 +818,7 @@ export default async function CareGiverSettings({
                   type="checkbox"
                   name="backgroundChecked"
                   defaultChecked={Boolean(careGiver.backgroundChecked)}
-                  className="h-5 w-5 text-blue-600 rounded focus:ring-blue-500"
+                  className="h-5 w-5 text-foreground rounded focus:ring-ring"
                 />
                 <span className="ml-2">Background Checked</span>
               </label>
@@ -824,13 +828,13 @@ export default async function CareGiverSettings({
                   type="checkbox"
                   name="subscribed"
                   defaultChecked={Boolean(careGiver.subscribed)}
-                  className="h-5 w-5 text-blue-600 rounded focus:ring-blue-500"
+                  className="h-5 w-5 text-foreground rounded focus:ring-ring"
                 />
                 <span className="ml-2">Subscribed to updates</span>
               </label>
             </div>
             
-            <div className="text-sm text-gray-500 mt-4">
+            <div className="text-sm text-muted-foreground mt-4">
               <p>Account created: {new Date(careGiver.createdAt).toLocaleDateString()}</p>
               <p>Last updated: {new Date(careGiver.updatedAt).toLocaleDateString()}</p>
             </div>
@@ -840,7 +844,7 @@ export default async function CareGiverSettings({
         </form>
       </div>
       <DeleteProfileForm caregiverId={careGiver.id} />
-    </div>
+    </PageContainer>
   );
 }
 
@@ -854,9 +858,9 @@ function DeleteProfileForm({ caregiverId }: { caregiverId: number }) {
       }}
       className="mt-4 flex justify-center"
     >
-      <button type="submit" className="bg-red-600 text-white py-3 px-6 rounded-md hover:bg-red-700 transition">
+      <Button type="submit" variant="destructive">
         Delete Profile
-      </button>
+      </Button>
     </form>
   );
 }
