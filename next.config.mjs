@@ -18,6 +18,7 @@ const nextConfig = {
     return [
       { source: "/care-giver", destination: "/caregivers/register", permanent: true },
       { source: "/care-giver-form", destination: "/caregivers/register", permanent: true },
+      { source: "/caregiver/form", destination: "/caregivers/register", permanent: true },
     ];
   },
 };

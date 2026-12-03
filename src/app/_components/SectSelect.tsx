@@ -52,7 +52,7 @@ const SectSelect: React.FC<SectSelectProps> = ({
   return (
     <div>
       <Select onValueChange={handleSectChange}>
-        <SelectTrigger className="w-full bg-stone-100">
+        <SelectTrigger className="w-full bg-muted">
           <SelectValue placeholder="Select sect" />
         </SelectTrigger>
         <SelectContent>

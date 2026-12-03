@@ -31,9 +31,18 @@ export default function RootLayout({
         <body className={`font-sans ${inter.className}`}>
           <EnsureUserExists />
           <TopNav />
-          <main className="min-h-screen pt-12 md:pt-12 bg-gradient-to-b from-muted to-background">{children}</main>
+          <main className="min-h-[calc(100vh-4rem)] pt-16">{children}</main>
+          <footer className="border-t">
+            <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+              <span>© {new Date().getFullYear()} AyaCare</span>
+              <div className="flex gap-6">
+                <a href="/about" className="hover:text-foreground">About</a>
+                <a href="/contact" className="hover:text-foreground">Contact</a>
+              </div>
+            </div>
+          </footer>
           <div id="modal-root" />
-          <Toaster />
+          <Toaster position="bottom-right" />
         </body>
       </html>
     </ClerkProvider>

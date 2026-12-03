@@ -22,8 +22,8 @@ export default function BusinessCard({
 }) {
   return (
     <Link href={`/businesses/${slug}`} className="block">
-      <Card className="overflow-hidden hover:shadow-md transition rounded-2xl">
-        <div className="aspect-[16/9] w-full overflow-hidden bg-gray-50">
+      <Card className="overflow-hidden transition-colors hover:border-foreground/20">
+        <div className="aspect-[16/9] w-full overflow-hidden bg-muted">
           {imageUrl ? (
             <SafeImage src={imageUrl} alt={name} width={800} height={450} className="h-full w-full object-cover" />
           ) : (

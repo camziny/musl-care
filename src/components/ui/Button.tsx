@@ -11,17 +11,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/90",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-muted",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-border bg-background hover:bg-accent/10",
-        ghost: "hover:bg-accent/10",
-        link: "text-primary underline-offset-4 hover:underline",
+        outline: "border border-input bg-background shadow-sm hover:bg-accent",
+        ghost: "hover:bg-accent",
+        link: "text-foreground underline underline-offset-4 hover:text-muted-foreground",
       },
       size: {
-        default: "h-10 px-4 py-2 rounded-full",
-        sm: "h-9 rounded-full px-3",
-        lg: "h-11 rounded-full px-8",
-        icon: "h-10 w-10 rounded-full",
+        default: "h-10 px-4 py-2",
+        sm: "h-9 px-3",
+        lg: "h-11 px-6",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {

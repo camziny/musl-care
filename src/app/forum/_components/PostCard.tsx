@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { formatDistanceToNow } from "date-fns";
+import { Heart, MessageSquare } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 
 type Author = { id: number; publicName: string | null; locationCity: string | null; locationState: string | null };
@@ -25,34 +27,35 @@ export function PostCard({
   tags?: string[];
 }) {
   return (
-    <Link href={`/forum/p/${id}`} className="block rounded-2xl border border-border hover:border-border/70 hover:shadow-md transition group bg-card/70 backdrop-blur-sm">
-      <div className="p-5">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-3">
-            <Avatar name={author?.publicName} />
-            <div className="text-xs text-muted-foreground">
-              <div className="font-medium text-foreground">{author?.publicName ?? "Anonymous"}</div>
-              <div className="flex items-center gap-2">
-                {categoryName && <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary">{categoryName}</span>}
-                <span className="text-muted-foreground">•</span>
-                <span>{new Date(createdAt).toLocaleString()}</span>
-              </div>
-            </div>
-          </div>
-          {tags && tags.length > 0 && (
-            <div className="hidden md:flex gap-2">
-              {tags.slice(0, 3).map((t) => (
-                <span key={t} className="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">#{t}</span>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="text-xl font-semibold text-foreground group-hover:text-foreground mb-1 tracking-tight">{title}</div>
-        <div className="text-muted-foreground line-clamp-2 mb-3">{excerpt}</div>
-        <div className="flex items-center justify-end text-xs text-muted-foreground gap-2">
-          <span className="rounded-full bg-muted px-2 py-1">{likeCount} likes</span>
-          <span className="rounded-full bg-muted px-2 py-1">{commentCount} comments</span>
-        </div>
+    <Link href={`/forum/p/${id}`} className="group block p-5 transition-colors hover:bg-muted/50">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Avatar name={author?.publicName} size={20} />
+        <span className="font-medium text-foreground">{author?.publicName ?? "Anonymous"}</span>
+        <span>·</span>
+        <span>{formatDistanceToNow(new Date(createdAt), { addSuffix: true })}</span>
+        {categoryName && (
+          <>
+            <span>·</span>
+            <span>{categoryName}</span>
+          </>
+        )}
+      </div>
+      <h2 className="mt-2 font-medium underline-offset-4 group-hover:underline">{title}</h2>
+      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{excerpt}</p>
+      <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <Heart className="h-3.5 w-3.5" /> {likeCount}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <MessageSquare className="h-3.5 w-3.5" /> {commentCount}
+        </span>
+        {tags && tags.length > 0 && (
+          <span className="hidden gap-2 sm:flex">
+            {tags.slice(0, 3).map((t) => (
+              <span key={t}>#{t}</span>
+            ))}
+          </span>
+        )}
       </div>
     </Link>
   );

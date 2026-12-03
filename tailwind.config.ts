@@ -19,44 +19,44 @@ const config = {
     },
     extend: {
       colors: {
-        border: "#fed0dd",
-        input: "#fed0dd",
-        ring: "#b81f3c",
-        background: "#fffcfd",
-        foreground: "#0f172a",
+        border: "#e4e4e7",
+        input: "#e4e4e7",
+        ring: "#18181b",
+        background: "#ffffff",
+        foreground: "#18181b",
         primary: {
-          DEFAULT: "#b81f3c",
-          foreground: "#ffffff",
+          DEFAULT: "#18181b",
+          foreground: "#fafafa",
         },
         secondary: {
-          DEFAULT: "#546342",
-          foreground: "#ffffff",
+          DEFAULT: "#f4f4f5",
+          foreground: "#18181b",
         },
         destructive: {
-          DEFAULT: "#ef4444",
+          DEFAULT: "#dc2626",
           foreground: "#ffffff",
         },
         muted: {
-          DEFAULT: "#fad0dd",
-          foreground: "#334155",
+          DEFAULT: "#f4f4f5",
+          foreground: "#71717a",
         },
         accent: {
-          DEFAULT: "#f2737b",
-          foreground: "#0f172a",
+          DEFAULT: "#f4f4f5",
+          foreground: "#18181b",
         },
         popover: {
           DEFAULT: "#ffffff",
-          foreground: "#0f172a",
+          foreground: "#18181b",
         },
         card: {
           DEFAULT: "#ffffff",
-          foreground: "#0f172a",
+          foreground: "#18181b",
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "0.5rem",
+        md: "0.375rem",
+        sm: "0.25rem",
       },
       keyframes: {
         "accordion-down": {

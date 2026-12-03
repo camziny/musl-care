@@ -6,9 +6,10 @@ import { and, eq, or, ilike, sql, inArray } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { CareGiver, ImageData } from "@/utils/types";
 
-export async function getCaregivers() {
+export async function getCaregivers(limit?: number) {
   const careGiversList = await db.query.careGivers.findMany({
     orderBy: (model, { desc }) => desc(model.id),
+    limit,
   });
   return careGiversList;
 }

@@ -8,6 +8,10 @@ import { AvailabilitySelector } from '@/components/ui/AvailabilitySelector';
 import { toast } from 'sonner';
 import { useUploadThing } from "@/utils/uploadthing";
 import Image from "next/image";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { StickyActions } from "@/components/ui/Field";
+import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 
 interface FormData {
   guardianImage: string;
@@ -137,15 +141,15 @@ export default function LookingForCare() {
       : selected ? [selected as string] : [];
 
     return (
-      <div className={`rounded-lg border p-6 ${selectedItems.length > 0 ? 'bg-slate-50 border-slate-300' : 'bg-white'}`}>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
+      <div className={`rounded-lg border p-6 ${selectedItems.length > 0 ? 'bg-muted/50 border-input' : 'bg-white'}`}>
+        <h3 className="text-lg font-semibold text-foreground mb-4">{title}</h3>
         
         {selectedItems.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {selectedItems.map((item) => (
               <span
                 key={item}
-                className="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-800 text-white text-sm group"
+                className="inline-flex items-center px-3 py-1.5 rounded-full bg-primary text-white text-sm group"
               >
                 {item}
                 <button
@@ -178,7 +182,7 @@ export default function LookingForCare() {
                 whileTap={{ scale: 0.98 }}
                 onClick={() => onSelect(option)}
                 className={`flex items-center p-3.5 w-full text-left rounded-lg transition-all duration-200 ease-in-out 
-                  ${isSelected ? 'bg-slate-800 text-white shadow-sm' : 'bg-white hover:bg-slate-50 border border-gray-200'}`}
+                  ${isSelected ? 'bg-primary text-white shadow-sm' : 'bg-white hover:bg-muted/50 border border-border'}`}
               >
                 <span className="flex-1">{option}</span>
                 {isSelected && <span className="text-white ml-2">✓</span>}
@@ -191,7 +195,7 @@ export default function LookingForCare() {
   };
 
   const SectionTitle = ({ children }: { children: React.ReactNode }) => (
-    <h2 className="text-xl font-semibold text-gray-800 mb-4">
+    <h2 className="text-xl font-semibold text-foreground mb-4">
       {children}
     </h2>
   );
@@ -358,7 +362,7 @@ export default function LookingForCare() {
 
     return (
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Guardian Image (Required)
         </label>
         <div className="flex items-center space-x-4">
@@ -377,13 +381,13 @@ export default function LookingForCare() {
                   setFormData(prev => ({ ...prev, guardianImage: "" }));
                   setUploadedGuardianImageUrl("");
                 }}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
+                className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full p-1 hover:bg-destructive"
               >
                 ×
               </button>
             </div>
           )}
-          <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors border-2 border-dashed border-slate-300 rounded-lg p-4 text-center w-24 h-24 flex items-center justify-center">
+          <label className="cursor-pointer bg-muted/50 hover:bg-muted transition-colors border-2 border-dashed border-input rounded-lg p-4 text-center w-24 h-24 flex items-center justify-center">
             <input
               type="file"
               accept="image/*"
@@ -393,14 +397,14 @@ export default function LookingForCare() {
             />
             {isUploading ? (
               <div className="flex flex-col items-center">
-                <svg className="animate-spin h-5 w-5 text-slate-700 mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-5 w-5 text-foreground mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <span className="text-xs text-gray-600">Uploading</span>
+                <span className="text-xs text-muted-foreground">Uploading</span>
               </div>
             ) : (
-              <span className="text-sm text-gray-600">Upload</span>
+              <span className="text-sm text-muted-foreground">Upload</span>
             )}
           </label>
         </div>
@@ -446,7 +450,7 @@ export default function LookingForCare() {
 
     return (
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Children Images (Optional)
         </label>
         <div className="flex items-center space-x-4 flex-wrap gap-y-4">
@@ -470,13 +474,13 @@ export default function LookingForCare() {
                   newUploadedImages.splice(index, 1);
                   setUploadedChildrenImages(newUploadedImages);
                 }}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
+                className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full p-1 hover:bg-destructive"
               >
                 ×
               </button>
             </div>
           ))}
-          <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors border-2 border-dashed border-slate-300 rounded-lg p-4 text-center w-24 h-24 flex items-center justify-center">
+          <label className="cursor-pointer bg-muted/50 hover:bg-muted transition-colors border-2 border-dashed border-input rounded-lg p-4 text-center w-24 h-24 flex items-center justify-center">
             <input
               type="file"
               accept="image/*"
@@ -486,14 +490,14 @@ export default function LookingForCare() {
             />
             {isUploading ? (
               <div className="flex flex-col items-center">
-                <svg className="animate-spin h-5 w-5 text-slate-700 mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-5 w-5 text-foreground mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <span className="text-xs text-gray-600">Uploading</span>
+                <span className="text-xs text-muted-foreground">Uploading</span>
               </div>
             ) : (
-              <span className="text-sm text-gray-600">Add Child</span>
+              <span className="text-sm text-muted-foreground">Add Child</span>
             )}
           </label>
         </div>
@@ -502,26 +506,16 @@ export default function LookingForCare() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-2 sm:pt-0">
+    <div className="min-h-screen">
       <FormProgress totalSteps={totalSteps} completedSteps={completedSteps} />
-      <div className="sticky top-0 z-30 bg-white border-b shadow-sm mt-2">
-        <div className="max-w-7xl mx-auto px-4 py-5">
-          <div className="flex items-center">
-            <div className="w-full">
-              <h1 className="text-xl md:text-2xl font-bold text-gray-900">Find Your Care Match</h1>
-              <p className="text-xs md:text-sm text-gray-600 mt-1">Tell us your preferences to find the ideal caregiver</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="grid md:grid-cols-12 gap-6">
+      <PageContainer>
+        <PageHeader title="Find Your Care Match" description="Tell us your preferences to find the ideal caregiver" />
+        <div className="grid md:grid-cols-12 gap-8">
     
           <div className="md:col-span-4 order-1">
-            <div className="sticky top-[88px] space-y-4">
-              <div className="bg-white rounded-lg border p-4">
-                <h2 className="text-lg font-semibold text-gray-900 mb-3">What We&apos;ll Need</h2>
+            <div className="space-y-4 md:sticky md:top-32">
+              <div className="rounded-lg border p-5">
+                <h2 className="font-medium mb-3">What We&apos;ll Need</h2>
                 <ul className="space-y-2">
                   {[
                     'Type of care needed',
@@ -531,41 +525,40 @@ export default function LookingForCare() {
                     'Care duration and schedule'
                   ].map((item, index) => (
                     <li key={index} className="flex items-center text-sm">
-                      <span className="text-slate-800 mr-2">•</span>
-                      <span className="text-gray-600">{item}</span>
+                      <span className="text-foreground mr-2">•</span>
+                      <span className="text-muted-foreground">{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
               
-              <div className="bg-slate-800 rounded-lg p-4 text-white">
-                <h2 className="text-lg font-semibold mb-3">Why These Details Matter</h2>
-                <p className="text-sm text-slate-200 mb-3">
+              <div className="rounded-lg border bg-muted/50 p-5">
+                <h2 className="font-medium mb-2">Why These Details Matter</h2>
+                <p className="text-sm text-muted-foreground">
                   We use your preferences to match you with caregivers who align with your values and requirements.
                 </p>
-                <div className="flex items-center text-xs text-slate-300 border-t border-slate-700 pt-3">
-                  <span className="mr-2">ℹ️</span>
-                  <span>All matches are verified and background-checked</span>
-                </div>
+                <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
+                  All matches are verified and background-checked
+                </p>
               </div>
             </div>
           </div>
 
           <div className="md:col-span-8 order-2">
             <div className="space-y-6">
-              <div className="bg-white p-6 rounded-lg mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Profile Images</h3>
+              <div className="rounded-lg border bg-white p-6">
+                <h3 className="text-lg font-semibold text-foreground mb-4">Profile Images</h3>
                 <div className="space-y-4">
                   <GuardianImageUpload />
                   <ChildrenImagesUpload />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-r from-slate-100 to-white p-6 rounded-lg mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact & Verification</h3>
+              <div className="p-6 rounded-lg mb-6">
+                <h3 className="text-lg font-semibold text-foreground mb-4">Contact & Verification</h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-foreground mb-2">
                       Phone Number
                     </label>
                     <div className="flex items-center space-x-2">
@@ -580,8 +573,8 @@ export default function LookingForCare() {
                         onClick={() => setFormData(prev => ({ ...prev, isPhoneVerified: true }))}
                         className={`px-4 py-2 rounded-lg ${
                           formData.isPhoneVerified
-                            ? 'bg-green-500 text-white'
-                            : 'bg-slate-800 text-white hover:bg-slate-700'
+                            ? 'border border-input bg-muted text-muted-foreground cursor-default'
+                            : 'bg-primary text-white hover:bg-primary/90'
                         }`}
                         disabled={formData.isPhoneVerified}
                       >
@@ -591,7 +584,7 @@ export default function LookingForCare() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-foreground mb-2">
                       Email Address
                     </label>
                     <div className="flex items-center space-x-2">
@@ -606,8 +599,8 @@ export default function LookingForCare() {
                         onClick={() => setFormData(prev => ({ ...prev, isEmailVerified: true }))}
                         className={`px-4 py-2 rounded-lg ${
                           formData.isEmailVerified
-                            ? 'bg-green-500 text-white'
-                            : 'bg-slate-800 text-white hover:bg-slate-700'
+                            ? 'border border-input bg-muted text-muted-foreground cursor-default'
+                            : 'bg-primary text-white hover:bg-primary/90'
                         }`}
                         disabled={formData.isEmailVerified}
                       >
@@ -617,19 +610,19 @@ export default function LookingForCare() {
                   </div>
 
                   <div className="flex items-center space-x-2 pt-2">
-                    <div className={`p-2 rounded-lg ${formData.isBackgroundChecked ? 'bg-green-500' : 'bg-gray-200'}`}>
+                    <div className={`p-2 rounded-lg ${formData.isBackgroundChecked ? 'bg-primary' : 'bg-muted'}`}>
                       <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </div>
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       {formData.isBackgroundChecked ? 'Background Check Verified' : 'Background Check Pending'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white p-4 rounded-lg mb-6">
+              <div className="rounded-lg border bg-white p-6">
                 <SelectionList
                   title="What type of care are you looking for?"
                   options={["Child Care", "Elderly Care", "Both"]}
@@ -638,7 +631,7 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className="bg-white p-4 rounded-lg mb-6">
+              <div className="rounded-lg border bg-white p-6">
                 <SelectionList
                   title="Religious Preference"
                   options={RELIGIONS}
@@ -647,7 +640,7 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className="bg-gradient-to-r from-slate-100 to-white p-4 rounded-lg mb-6">
+              <div className="p-4 rounded-lg mb-6">
                 <SelectionList
                   title="Ethnicity Preferences"
                   options={ETHNICITIES}
@@ -657,7 +650,7 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className="bg-white p-4 rounded-lg mb-6">
+              <div className="rounded-lg border bg-white p-6">
                 <SelectionList
                   title="Language Preferences"
                   options={LANGUAGES}
@@ -667,7 +660,7 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className="bg-gradient-to-r from-slate-100 to-white p-4 rounded-lg mb-6">
+              <div className="p-4 rounded-lg mb-6">
                 <SelectionList
                   title="Country Preferences"
                   options={COUNTRIES}
@@ -677,7 +670,7 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className="bg-white p-4 rounded-lg mb-6">
+              <div className="rounded-lg border bg-white p-6">
                 <SelectionList
                   title="Age Range of Care Needed"
                   options={AGE_RANGES}
@@ -687,7 +680,7 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className="bg-gradient-to-r from-slate-100 to-white p-4 rounded-lg mb-6">
+              <div className="p-4 rounded-lg mb-6">
                 <SelectionList
                   title="Care Duration"
                   options={["Recurring", "One-time", "Long term"]}
@@ -696,7 +689,7 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className={`${formData.availabilityType ? 'bg-gradient-to-r from-slate-100 to-white' : 'bg-white'} p-4 rounded-lg mb-6`}>
+              <div className={`${formData.availabilityType ? '  ' : 'bg-white'} p-4 rounded-lg mb-6`}>
                 <AvailabilitySelector 
                   availability={formData.availability}
                   availabilityType={formData.availabilityType}
@@ -715,9 +708,9 @@ export default function LookingForCare() {
                 />
               </div>
 
-              <div className="bg-gradient-to-r from-slate-100 to-white p-4 rounded-lg mb-6">
+              <div className="p-4 rounded-lg mb-6">
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Required Professional Skills</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-4">Required Professional Skills</h3>
                   <div className="space-y-3">
                     {Object.entries({
                       firstAidTraining: "First Aid Training",
@@ -735,18 +728,18 @@ export default function LookingForCare() {
                               [key]: e.target.checked
                             }
                           }))}
-                          className="form-checkbox h-5 w-5 text-slate-800"
+                          className="form-checkbox h-5 w-5 text-foreground"
                         />
-                        <span className="text-gray-700">{label}</span>
+                        <span className="text-foreground">{label}</span>
                       </label>
                     ))}
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white p-4 rounded-lg mb-6">
+              <div className="rounded-lg border bg-white p-6">
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Additional Services Required</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-4">Additional Services Required</h3>
                   <div className="grid grid-cols-2 gap-3">
                     {Object.entries({
                       needsCooking: "Cooking",
@@ -771,9 +764,9 @@ export default function LookingForCare() {
                               [key]: e.target.checked
                             }
                           }))}
-                          className="form-checkbox h-5 w-5 text-slate-800"
+                          className="form-checkbox h-5 w-5 text-foreground"
                         />
-                        <span className="text-gray-700">{label}</span>
+                        <span className="text-foreground">{label}</span>
                       </label>
                     ))}
                   </div>
@@ -781,16 +774,16 @@ export default function LookingForCare() {
               </div>
 
               {formData.serviceRequirements.needsPetCare && (
-                <div className="bg-gradient-to-r from-slate-100 to-white p-4 rounded-lg mb-6">
+                <div className="p-4 rounded-lg mb-6">
                   <div className="mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Pet Details</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-4">Pet Details</h3>
                     <button
                       type="button"
                       onClick={() => setFormData(prev => ({
                         ...prev,
                         petDetails: [...prev.petDetails, { type: "", description: "" }]
                       }))}
-                      className="mb-4 px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700"
+                      className="mb-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90"
                     >
                       Add Pet
                     </button>
@@ -823,33 +816,16 @@ export default function LookingForCare() {
                 </div>
               )}
 
-              <div className="sticky bottom-0 bg-gray-50 pt-4 pb-6 z-10 shadow-lg border-t">
-                <motion.button
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
-                  className={`w-full px-8 py-4 ${isSubmitting ? 'bg-slate-500' : 'bg-slate-800 hover:bg-slate-700'} 
-                    text-white rounded-lg transition-all duration-200 font-medium
-                    focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2`}
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <div className="flex items-center justify-center">
-                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      Submitting...
-                    </div>
-                  ) : (
-                    'Submit Care Request'
-                  )}
-                </motion.button>
-              </div>
+              <StickyActions>
+                <Button onClick={handleSubmit} disabled={isSubmitting} size="lg" className="w-full sm:w-auto">
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isSubmitting ? 'Submitting...' : 'Submit Care Request'}
+                </Button>
+              </StickyActions>
             </div>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

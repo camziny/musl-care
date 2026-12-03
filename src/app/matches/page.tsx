@@ -23,8 +23,8 @@ const MOCK_MATCHES = [
 
 export default function MatchesPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="sticky top-0 z-30 bg-white border-b">
+    <div className="min-h-screen bg-muted/50">
+      <div className="sticky top-16 z-30 bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -36,8 +36,8 @@ export default function MatchesPage() {
                 className="rounded-full"
               />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Your Matches</h1>
-                <p className="text-sm text-gray-600">Found {MOCK_MATCHES.length} potential caregivers</p>
+                <h1 className="text-2xl font-bold text-foreground">Your Matches</h1>
+                <p className="text-sm text-muted-foreground">Found {MOCK_MATCHES.length} potential caregivers</p>
               </div>
             </div>
             <Button variant="outline" className="text-sm">Refine Preferences</Button>
@@ -51,36 +51,36 @@ export default function MatchesPage() {
             <div key={match.id} className="bg-white rounded-lg border p-6">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-4">
-                  <div className="h-16 w-16 bg-slate-100 rounded-full flex items-center justify-center">
+                  <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center">
                     <span className="text-2xl">👤</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{match.name}</h3>
-                    <p className="text-sm text-gray-600">{match.experience} experience</p>
+                    <h3 className="text-lg font-semibold text-foreground">{match.name}</h3>
+                    <p className="text-sm text-muted-foreground">{match.experience} experience</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-semibold text-slate-800">{match.matchScore}% Match</div>
-                  <div className="text-sm text-gray-500">★ {match.rating}</div>
+                  <div className="text-lg font-semibold text-foreground">{match.matchScore}% Match</div>
+                  <div className="text-sm text-muted-foreground">★ {match.rating}</div>
                 </div>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-4">
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500">Languages</h4>
-                  <p className="text-gray-900">{match.languages.join(", ")}</p>
+                  <h4 className="text-sm font-medium text-muted-foreground">Languages</h4>
+                  <p className="text-foreground">{match.languages.join(", ")}</p>
                 </div>
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500">Availability</h4>
-                  <p className="text-gray-900">{match.availability}</p>
+                  <h4 className="text-sm font-medium text-muted-foreground">Availability</h4>
+                  <p className="text-foreground">{match.availability}</p>
                 </div>
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500">Specialties</h4>
-                  <p className="text-gray-900">{match.specialties.join(", ")}</p>
+                  <h4 className="text-sm font-medium text-muted-foreground">Specialties</h4>
+                  <p className="text-foreground">{match.specialties.join(", ")}</p>
                 </div>
                 <div>
-                  <h4 className="text-sm font-medium text-gray-500">Background Check</h4>
-                  <p className="text-green-600">{match.backgroundCheck}</p>
+                  <h4 className="text-sm font-medium text-muted-foreground">Background Check</h4>
+                  <p className="text-foreground">{match.backgroundCheck}</p>
                 </div>
               </div>
 

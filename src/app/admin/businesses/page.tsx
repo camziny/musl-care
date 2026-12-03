@@ -32,10 +32,10 @@ export default async function AdminBusinessesPage() {
               <td className="py-2">{r.status}</td>
               <td className="py-2">
                 <form action={async () => { 'use server'; await adminSetBusinessStatus(r.slug, 'approved'); }}>
-                  <button type="submit" className="mr-2 rounded bg-green-600 px-2 py-1 text-white">Approve</button>
+                  <button type="submit" className="mr-2 rounded bg-primary px-2 py-1 text-white">Approve</button>
                 </form>
                 <form action={async () => { 'use server'; await adminSetBusinessStatus(r.slug, 'rejected'); }}>
-                  <button type="submit" className="rounded bg-red-600 px-2 py-1 text-white">Reject</button>
+                  <button type="submit" className="rounded bg-destructive px-2 py-1 text-destructive-foreground">Reject</button>
                 </form>
               </td>
             </tr>

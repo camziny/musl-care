@@ -9,9 +9,9 @@ export default function MobileFiltersDrawer() {
     <div className="md:hidden">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="outline" className="rounded-full"><SlidersHorizontal className="mr-2 h-4 w-4" /> Filters</Button>
+          <Button variant="outline"><SlidersHorizontal className="mr-2 h-4 w-4" /> Filters</Button>
         </SheetTrigger>
-        <SheetContent side="bottom" className="rounded-t-2xl">
+        <SheetContent side="bottom" className="rounded-t-lg">
           <div className="mx-auto max-w-6xl py-4 space-y-4">
             <div className="text-sm font-medium">Refine results</div>
             <BusinessFilters />

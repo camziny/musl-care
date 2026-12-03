@@ -54,7 +54,7 @@ export default function AvailabilityEditor({ initialAvailability = [] }: Availab
 
   return (
     <div>
-      <h3 className="font-medium text-gray-700 mb-3">Weekly Schedule</h3>
+      <h3 className="font-medium text-foreground mb-3">Weekly Schedule</h3>
       
       <div className="space-y-6">
         {daysOfWeek.map(day => {
@@ -62,11 +62,11 @@ export default function AvailabilityEditor({ initialAvailability = [] }: Availab
           const hasTimeSlot = timeSlot && timeSlot.startTime && timeSlot.endTime;
           
           return (
-            <div key={day} className="border border-gray-200 rounded-lg p-4">
+            <div key={day} className="border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="font-medium">{day}</h4>
                 {hasTimeSlot && (
-                  <div className="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
+                  <div className="bg-muted text-foreground text-sm px-3 py-1 rounded-full">
                     {formatTimeDisplay(timeSlot.startTime)} - {formatTimeDisplay(timeSlot.endTime)}
                   </div>
                 )}
@@ -74,13 +74,13 @@ export default function AvailabilityEditor({ initialAvailability = [] }: Availab
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Start Time
                   </label>
                   <select
                     value={getTimeValue(day, 'startTime')}
                     onChange={(e) => handleTimeChange(day, 'startTime', e.target.value)}
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="border border-input bg-muted/50 text-foreground p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="">Not Available</option>
                     {Array.from({length: 24}).map((_, i) => (
@@ -94,13 +94,13 @@ export default function AvailabilityEditor({ initialAvailability = [] }: Availab
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     End Time
                   </label>
                   <select
                     value={getTimeValue(day, 'endTime')}
                     onChange={(e) => handleTimeChange(day, 'endTime', e.target.value)}
-                    className="border border-gray-300 bg-gray-50 text-black p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="border border-input bg-muted/50 text-foreground p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="">Not Available</option>
                     {Array.from({length: 24}).map((_, i) => (

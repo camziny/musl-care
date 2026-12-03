@@ -2,11 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {}
-
 @layer base {
   * {
     @apply border-border;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
   }
   body {
     @apply bg-background text-foreground;
@@ -15,7 +16,7 @@
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: #d4d4d8 transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -27,17 +28,6 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+  background-color: #d4d4d8;
   border-radius: 3px;
-}
-
-/* ---break---  */
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
 }

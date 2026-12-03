@@ -83,13 +83,13 @@ const EthnicBackgroundSelect: React.FC<EthnicBackgroundSelectProps> = ({
         {selectedOptions.map((option) => (
           <span
             key={option.value}
-            className="inline-flex items-center bg-gray-200 text-gray-700 rounded-full px-3 py-1 m-1 text-sm font-semibold"
+            className="inline-flex items-center bg-muted text-foreground rounded-full px-3 py-1 m-1 text-sm font-semibold"
           >
             <Image src={option.flag} alt={option.label} width={16} height={16} className="inline-block mr-1" />
             {option.label}
             <button
               onClick={() => handleRemoveOption(option)}
-              className="ml-2 text-red-500 hover:text-red-700"
+              className="ml-2 text-muted-foreground hover:text-foreground"
             >
               &times;
             </button>
