@@ -1,5 +1,7 @@
 import { signInUrl } from "@/lib/routes";
-import { getForumPost, listForumComments, getUsersPublic } from "@/server/db/queries";
+import { getForumPost, listForumComments, getUsersPublic, MessagingLockedError } from "@/server/db/queries";
+import { redirect } from "next/navigation";
+import { ErrorBanner } from "@/components/emergency/EmergencyBadges";
 import { addForumComment, toggleLikeComment, sendDirectMessage, reportContent } from "@/app/actions/forum";
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
@@ -23,7 +25,7 @@ async function CommentForm({ postId, parentCommentId }: { postId: number; parent
   return <ClientCommentForm action={submit} />;
 }
 
-export default async function PostPage({ params }: { params: { id: string } }) {
+export default async function PostPage({ params, searchParams }: { params: { id: string }; searchParams: { dm_error?: string } }) {
   const postId = Number(params.id);
   const post = await getForumPost(postId);
   const comments = await listForumComments(postId);
@@ -41,7 +43,12 @@ export default async function PostPage({ params }: { params: { id: string } }) {
     "use server";
     const recipient = Number(formData.get("recipient"));
     const content = String(formData.get("content") || "");
-    await sendDirectMessage(recipient, content);
+    try {
+      await sendDirectMessage(recipient, content);
+    } catch (err) {
+      if (err instanceof MessagingLockedError) redirect(`/forum/p/${postId}?dm_error=${encodeURIComponent(err.message)}`);
+      throw err;
+    }
   }
   async function reportPost(formData: FormData) {
     "use server";
@@ -108,6 +115,7 @@ export default async function PostPage({ params }: { params: { id: string } }) {
       <Link href="/forum" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Back to forum
       </Link>
+      <ErrorBanner message={searchParams.dm_error} />
       <article className="border-b pb-8">
         <div className="flex items-center gap-3">
           <Avatar name={author?.publicName} size={36} />

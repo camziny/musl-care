@@ -4,6 +4,7 @@ import { getCaregiver } from "@/server/db/queries";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { EmergencyStatement } from "@/components/emergency/EmergencyBadges";
 import { Caregiver, AvailabilityTime, ProfessionalSkills, ServiceItem, DayMapping } from "@/types/caregivers";
 
 export default async function FullPageCaregiverView(props: { id: number }) {
@@ -19,6 +20,17 @@ export default async function FullPageCaregiverView(props: { id: number }) {
     console.error("Error fetching caregiver:", error);
     notFound();
   }
+
+  // `Caregiver` (types/caregivers) predates the emergency columns, so read them off the raw row.
+  const raw = careGiver as unknown as Record<string, unknown>;
+  const emergency = raw.caregiverMode
+    ? {
+        caregiverMode: raw.caregiverMode as "standard" | "emergency_only",
+        emergencyApprovedAt: (raw.emergencyApprovedAt as Date | null) ?? null,
+        emergencyAvailable: Boolean(raw.emergencyAvailable),
+        emergencyAvailableUntil: (raw.emergencyAvailableUntil as Date | null) ?? null,
+      }
+    : null;
 
   let imageUrl = "/default-care-icon.svg";
   let altText = `${careGiver.name}'s profile picture`;
@@ -185,13 +197,16 @@ export default async function FullPageCaregiverView(props: { id: number }) {
             <div className="md:w-3/5 p-6 md:p-8 flex flex-col justify-between">
               <div className="space-y-4">
                 <div>
+                  {emergency && <EmergencyStatement caregiver={emergency} className="mb-3" />}
                   <div className="flex flex-wrap gap-2 mb-3">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary text-primary-foreground">
-                      <svg className="w-3 h-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                      Verified
-                    </span>
+                    {careGiver.backgroundChecked && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary text-primary-foreground">
+                        <svg className="w-3 h-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        Background checked
+                      </span>
+                    )}
                     
                     {careGiver.isVaccinated && (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-foreground">
@@ -268,8 +283,17 @@ export default async function FullPageCaregiverView(props: { id: number }) {
               </div>
 
               <div className="mt-6 flex gap-4">
-                <Button className="flex-1 h-12">Contact {careGiver.name.split(' ')[0]}</Button>
-                <Button variant="outline" className="flex-1 h-12">Request Booking</Button>
+                {emergency?.caregiverMode === "emergency_only" ? (
+                  // Emergency-only caregivers can't be messaged until they accept a booking.
+                  <Button asChild className="flex-1 h-12">
+                    <Link href="/emergency">Book emergency care</Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button className="flex-1 h-12">Contact {careGiver.name.split(' ')[0]}</Button>
+                    <Button variant="outline" className="flex-1 h-12">Request Booking</Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
