@@ -2,8 +2,7 @@
 
 import { db } from "@/server/db/schema";
 import { getDbUser, getSession } from "@/server/session";
-
-export type Role = "free" | "premium" | "lux" | "admin";
+import type { Role } from "@/lib/roles";
 
 export async function requireRole(allowed: Role[]) {
   const session = await getSession();
