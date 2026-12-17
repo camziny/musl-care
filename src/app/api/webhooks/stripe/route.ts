@@ -1,21 +1,32 @@
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import { and, eq } from "drizzle-orm";
 import { db, careGivers, emergencyBookings } from "@/server/db/schema";
-import { stripe, accountPayoutsEnabled } from "@/server/emergency/payments";
+import { stripe, getPayoutsEnabled } from "@/server/emergency/payments";
 import { markPaymentHeld } from "@/server/emergency/bookings";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: Request) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!secret) return new Response("Stripe webhook not configured", { status: 500 });
-
-  let event: Stripe.Event;
-  try {
-    event = stripe().webhooks.constructEvent(await req.text(), req.headers.get("stripe-signature") ?? "", secret);
-  } catch {
-    return new Response("Invalid signature", { status: 400 });
+function verifyEvent(body: string, signature: string, secrets: string[]): Stripe.Event | null {
+  const webhooks = stripe().webhooks;
+  for (const secret of secrets) {
+    try {
+      return webhooks.constructEvent(body, signature, secret);
+    } catch (err) {
+      if (!(err instanceof Stripe.errors.StripeSignatureVerificationError)) throw err;
+    }
   }
+  return null;
+}
+
+export async function POST(req: Request) {
+  // The platform and Connect endpoints have separate signing secrets.
+  const secrets = [process.env.STRIPE_WEBHOOK_SECRET, process.env.STRIPE_CONNECT_WEBHOOK_SECRET].filter(
+    (s): s is string => Boolean(s),
+  );
+  if (secrets.length === 0) return new Response("Stripe webhook not configured", { status: 500 });
+
+  const event = verifyEvent(await req.text(), req.headers.get("stripe-signature") ?? "", secrets);
+  if (!event) return new Response("Invalid signature", { status: 400 });
 
   switch (event.type) {
     case "checkout.session.completed": {
@@ -37,11 +48,12 @@ export async function POST(req: Request) {
       break;
     }
     case "account.updated": {
-      const account = event.data.object;
+      // Events can arrive out of order, so read the account's current state instead of the event's snapshot.
+      const accountId = event.data.object.id;
       await db
         .update(careGivers)
-        .set({ payoutsEnabled: accountPayoutsEnabled(account) })
-        .where(eq(careGivers.stripeAccountId, account.id));
+        .set({ payoutsEnabled: await getPayoutsEnabled(accountId) })
+        .where(eq(careGivers.stripeAccountId, accountId));
       break;
     }
     case "charge.refunded":

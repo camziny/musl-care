@@ -78,10 +78,20 @@ Without the Stripe and Twilio variables below, the feature runs in dev mode: no 
 | Variable | Purpose |
 | --- | --- |
 | `STRIPE_SECRET_KEY` | Stripe Connect (Express) payments |
-| `STRIPE_WEBHOOK_SECRET` | Verifies `POST /api/webhooks/stripe` (events: `checkout.session.completed`, `checkout.session.expired`, `account.updated`, `charge.refunded`, `charge.dispute.created`) |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret of the platform webhook endpoint at `POST /api/webhooks/stripe` (events: `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`). Locally, use the secret `stripe listen` prints |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | Signing secret of a second endpoint at the same URL that listens to connected accounts (event: `account.updated`). Stripe sends connected-account events only to a Connect endpoint. Not needed locally |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | Outgoing texts. Set the number's incoming-message webhook to `POST /api/webhooks/twilio` |
 | `CRON_SECRET` | Protects `/api/cron/emergency`, which must be called about once a minute with `Authorization: Bearer $CRON_SECRET` |
 | `NEXT_PUBLIC_APP_URL` | Absolute base URL for links in texts and Stripe redirects |
 | `NEXT_PUBLIC_INTERVIEW_BOOKING_URL` | Calendly (or similar) link where caregivers book their Zoom interview |
+
+To test webhooks locally, forward both kinds of event with one secret:
+
+```sh
+stripe listen \
+  --events checkout.session.completed,checkout.session.expired,charge.refunded,charge.dispute.created,account.updated \
+  --forward-to localhost:3000/api/webhooks/stripe \
+  --forward-connect-to localhost:3000/api/webhooks/stripe
+```
 
 Vercel Cron can only run every minute on the Pro plan. On Hobby, use an external scheduler such as Upstash QStash to call the cron route.
