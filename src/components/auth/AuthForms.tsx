@@ -4,12 +4,30 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, withReturnTo } from "@/lib/routes";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Field";
 
 type Submit = (form: FormData) => Promise<string | null>;
+
+function AuthShell({ title, description, children }: { title: string; description?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="mx-auto w-full max-w-sm px-4 py-16">
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
+      {children}
+    </div>
+  );
+}
+
+function AuthLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="underline underline-offset-4 hover:text-foreground">
+      {children}
+    </Link>
+  );
+}
 
 function AuthForm({
   title,
@@ -38,9 +56,7 @@ function AuthForm({
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
+    <AuthShell title={title} description={description}>
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         {children}
         {error && (
@@ -54,7 +70,7 @@ function AuthForm({
         </Button>
       </form>
       {footer && <div className="mt-6 space-y-2 text-sm text-muted-foreground">{footer}</div>}
-    </div>
+    </AuthShell>
   );
 }
 
@@ -68,34 +84,36 @@ function Field({ label, ...props }: { label: string } & React.InputHTMLAttribute
 }
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "");
-const withReturnTo = (path: string, returnTo: string) =>
-  returnTo === "/" ? path : `${path}?redirect_url=${encodeURIComponent(returnTo)}`;
+
+/** After sign-in or sign-up: the error message to show, or null after sending the user to `returnTo`. */
+function useFinishAuth(returnTo: string) {
+  const router = useRouter();
+  return (error: { message?: string } | null, fallback: string) => {
+    if (error) return error.message ?? fallback;
+    router.push(returnTo);
+    router.refresh();
+    return null;
+  };
+}
 
 export function SignInForm({ returnTo }: { returnTo: string }) {
-  const router = useRouter();
+  const finish = useFinishAuth(returnTo);
   return (
     <AuthForm
       title="Sign in"
       submitLabel="Sign in"
       onSubmit={async (form) => {
         const { error } = await authClient.signIn.email({ email: text(form, "email"), password: text(form, "password") });
-        if (error) return error.message ?? "Could not sign in.";
-        router.push(returnTo);
-        router.refresh();
-        return null;
+        return finish(error, "Could not sign in.");
       }}
       footer={
         <>
           <p>
-            <Link href={ROUTES.forgotPassword} className="underline underline-offset-4 hover:text-foreground">
-              Forgot your password?
-            </Link>
+            <AuthLink href={ROUTES.forgotPassword}>Forgot your password?</AuthLink>
           </p>
           <p>
             No account?{" "}
-            <Link href={withReturnTo(ROUTES.signUp, returnTo)} className="underline underline-offset-4 hover:text-foreground">
-              Sign up
-            </Link>
+            <AuthLink href={withReturnTo(ROUTES.signUp, returnTo)}>Sign up</AuthLink>
           </p>
         </>
       }
@@ -107,7 +125,7 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
 }
 
 export function SignUpForm({ returnTo }: { returnTo: string }) {
-  const router = useRouter();
+  const finish = useFinishAuth(returnTo);
   return (
     <AuthForm
       title="Create an account"
@@ -118,17 +136,12 @@ export function SignUpForm({ returnTo }: { returnTo: string }) {
           email: text(form, "email"),
           password: text(form, "password"),
         });
-        if (error) return error.message ?? "Could not sign up.";
-        router.push(returnTo);
-        router.refresh();
-        return null;
+        return finish(error, "Could not sign up.");
       }}
       footer={
         <p>
           Already have an account?{" "}
-          <Link href={withReturnTo(ROUTES.signIn, returnTo)} className="underline underline-offset-4 hover:text-foreground">
-            Sign in
-          </Link>
+          <AuthLink href={withReturnTo(ROUTES.signIn, returnTo)}>Sign in</AuthLink>
         </p>
       }
     >
@@ -142,12 +155,7 @@ export function SignUpForm({ returnTo }: { returnTo: string }) {
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
   if (sent) {
-    return (
-      <div className="mx-auto w-full max-w-sm px-4 py-16">
-        <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">If an account uses that email, we sent a link to reset the password.</p>
-      </div>
-    );
+    return <AuthShell title="Check your email" description="If an account uses that email, we sent a link to reset the password." />;
   }
   return (
     <AuthForm
@@ -165,9 +173,7 @@ export function ForgotPasswordForm() {
       }}
       footer={
         <p>
-          <Link href={ROUTES.signIn} className="underline underline-offset-4 hover:text-foreground">
-            Back to sign in
-          </Link>
+          <AuthLink href={ROUTES.signIn}>Back to sign in</AuthLink>
         </p>
       }
     >
@@ -180,16 +186,14 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
   const router = useRouter();
   if (!token) {
     return (
-      <div className="mx-auto w-full max-w-sm px-4 py-16">
-        <h1 className="text-2xl font-semibold tracking-tight">Link expired</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          This reset link is invalid or has expired.{" "}
-          <Link href={ROUTES.forgotPassword} className="underline underline-offset-4 hover:text-foreground">
-            Request a new one
-          </Link>
-          .
-        </p>
-      </div>
+      <AuthShell
+        title="Link expired"
+        description={
+          <>
+            This reset link is invalid or has expired. <AuthLink href={ROUTES.forgotPassword}>Request a new one</AuthLink>.
+          </>
+        }
+      />
     );
   }
   return (
