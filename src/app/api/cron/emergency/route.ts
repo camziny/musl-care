@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
  * Advances emergency bookings on a clock: expires unanswered requests, sends the
  * "is the job complete?" text, and auto-pays at the end time.
  *
- * Scheduled by Vercel Cron in vercel.json, which sends `Authorization: Bearer $CRON_SECRET`.
- * Runs hourly while there are no users; the EMERGENCY timings assume about once a minute.
+ * Not scheduled yet (no users, so no cost). At launch, add a Vercel Cron in vercel.json calling this
+ * every minute; Vercel sends `Authorization: Bearer $CRON_SECRET`, which is set in Production (KAN-25).
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
