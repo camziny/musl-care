@@ -4,7 +4,7 @@ import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { PendingButton } from "@/components/ui/PendingButton";
 import { Label, fieldClass } from "@/components/ui/Field";
 import { ErrorBanner } from "@/components/emergency/EmergencyBadges";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import { getVettingProgress } from "@/server/emergency/vetting";
 import { signCaregiverAgreements } from "@/app/actions/emergency";
 import { AGREEMENTS } from "@/lib/emergency/agreements";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function CaregiverAgreementsPage({ searchParams }: { searchParams: { error?: string } }) {
   const { userId } = auth();
   if (!userId) redirect(signInUrl(`${ROUTES.emergencyCaregiverDashboard}/agreements`));
-  const caregiver = await getCaregiverByClerkUserId(userId, false).catch(() => null);
+  const caregiver = await getCaregiverByAuthUserId(userId, false).catch(() => null);
   if (!caregiver) redirect(ROUTES.caregiverRegister);
   const { steps } = await getVettingProgress(caregiver);
   if (!steps.find((s) => s.key === "agreements")?.available) redirect(ROUTES.emergencyCaregiverDashboard);

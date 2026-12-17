@@ -20,8 +20,8 @@ export async function requireRole(allowed: Role[]) {
 }
 
 export async function checkCareSeeker() {
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) {
+  const { userId: authUserId } = auth();
+  if (!authUserId) {
     return { 
       success: false, 
       error: "Not authenticated", 
@@ -30,7 +30,7 @@ export async function checkCareSeeker() {
   }
   
   const user = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.clerkUserId, clerkUserId),
+    where: (model, { eq }) => eq(model.authUserId, authUserId),
   });
 
   if (!user) {

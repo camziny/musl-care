@@ -63,7 +63,7 @@ export async function POST(req: Request) {
   const userData = {
     email: primaryEmailObj.email_address,
     name: clerkData.data.username || "Default Name",
-    clerkUserId: clerkData.data.id,
+    authUserId: clerkData.data.id,
   };
 
   console.log("User data to be inserted:", userData);
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
           message: error.message,
           stack: error.stack,
         },
-        clerkUserId: userData.clerkUserId,
+        authUserId: userData.authUserId,
       })
     );
     return NextResponse.json({ success: false, message: error.message });

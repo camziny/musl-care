@@ -32,9 +32,9 @@ export default async function EmergencyBookingPage({
 }) {
   const bookingId = Number(params.id);
   if (!Number.isInteger(bookingId)) notFound();
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) redirect(signInUrl(`/emergency/bookings/${bookingId}`));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
+  const { userId: authUserId } = auth();
+  if (!authUserId) redirect(signInUrl(`/emergency/bookings/${bookingId}`));
+  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) notFound();
 
   // Catch up on anything the webhook/cron hasn't processed yet. Only parties to the booking can trigger it.

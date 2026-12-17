@@ -120,6 +120,13 @@
       "when": 1796331530566,
       "tag": "0016_emergency_caregiving",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797547581222,
+      "tag": "0017_better_auth",
+      "breakpoints": true
     }
   ]
 }

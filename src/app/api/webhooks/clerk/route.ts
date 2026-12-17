@@ -50,23 +50,23 @@ export async function POST(req: Request) {
   try {
     if (eventType === 'user.created' || eventType === 'user.updated') {
       const userData = {
-        clerkUserId: evt.data.id,
+        authUserId: evt.data.id,
         email: evt.data.email_addresses?.[0]?.email_address || '',
         name: `${evt.data.first_name || ''} ${evt.data.last_name || ''}`.trim() || evt.data.username || null,
       };
       
-      console.log(`Processing user data for ${userData.clerkUserId}:`, userData);
+      console.log(`Processing user data for ${userData.authUserId}:`, userData);
       
       await createUserFromClerk(userData);
-      console.log(`User ${userData.clerkUserId} successfully processed`);
+      console.log(`User ${userData.authUserId} successfully processed`);
     }
     
     if (eventType === 'user.deleted') {
-      const clerkUserId = evt.data.id as string;
-      console.log(`Processing user deletion for ${clerkUserId}`);
+      const authUserId = evt.data.id as string;
+      console.log(`Processing user deletion for ${authUserId}`);
       
-      await deleteUserFromClerk(clerkUserId);
-      console.log(`User ${clerkUserId} successfully deleted`);
+      await deleteUserFromClerk(authUserId);
+      console.log(`User ${authUserId} successfully deleted`);
     }
     
     return new Response(JSON.stringify({ success: true }), {

@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { PendingButton } from "@/components/ui/PendingButton";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import { getOrCreateVetting } from "@/server/emergency/vetting";
 import { startBackgroundCheck } from "@/app/actions/emergency";
 import { ROUTES, signInUrl } from "@/lib/routes";
@@ -20,7 +20,7 @@ const INCLUDED = ["Criminal record check", "Identity verification", "Address his
 
 export default async function BackgroundCheckPage() {
   const { userId } = auth();
-  const caregiver = userId ? await getCaregiverByClerkUserId(userId, false).catch(() => null) : null;
+  const caregiver = userId ? await getCaregiverByAuthUserId(userId, false).catch(() => null) : null;
   const vetting = caregiver ? await getOrCreateVetting(caregiver.id) : null;
 
   return (

@@ -3,19 +3,19 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { auth } from "@clerk/nextjs/server";
 import { Button } from "@/components/ui/Button";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import CareGiverList from "./CareGiverList";
 import { FeatureTiles } from "./FeatureTiles";
 
 export const dynamic = "force-dynamic";
 
 const HomePage = async () => {
-  const { userId: clerkUserId } = auth();
+  const { userId: authUserId } = auth();
   let hasProfile = false;
 
-  if (clerkUserId) {
+  if (authUserId) {
     try {
-      hasProfile = !!(await getCaregiverByClerkUserId(clerkUserId, false));
+      hasProfile = !!(await getCaregiverByAuthUserId(authUserId, false));
     } catch {
       // No caregiver profile yet
     }

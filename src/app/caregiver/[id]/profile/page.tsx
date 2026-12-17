@@ -1,6 +1,6 @@
 import { ROUTES, signInUrl } from "@/lib/routes";
 import {
-  getCaregiverByClerkUserId,
+  getCaregiverByAuthUserId,
   deleteCareGiver,
   updateCareGiver,
 } from "@/server/db/queries";
@@ -35,11 +35,11 @@ export default async function CareGiverSettings({
   params: { id: string };
   searchParams: { error?: string };
 }) {
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) {
+  const { userId: authUserId } = auth();
+  if (!authUserId) {
     redirect(signInUrl(ROUTES.myCaregiverProfile));
   }
-  const careGiver = await getCaregiverByClerkUserId(clerkUserId);
+  const careGiver = await getCaregiverByAuthUserId(authUserId);
   
   if (!careGiver) {
     redirect("/");

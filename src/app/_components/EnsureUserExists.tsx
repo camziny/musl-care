@@ -12,7 +12,7 @@ export default function EnsureUserExists() {
       if (user) {
         try {
           await ensureUserExists({
-            clerkUserId: user.id,
+            authUserId: user.id,
             email: user.primaryEmailAddress?.emailAddress || '',
             name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username || null,
           });

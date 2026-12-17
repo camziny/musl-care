@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/Field";
 import { LocalDateTimeInput } from "@/components/emergency/TimeframeFields";
 import { EmergencyStatement, ErrorBanner, isAvailableNow } from "@/components/emergency/EmergencyBadges";
 import { BookingStatusBadge } from "@/components/emergency/BookingStatusBadge";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import { getVettingProgress, type VettingStep } from "@/server/emergency/vetting";
 import { listBookingsForUser } from "@/server/emergency/bookings";
 import { paymentsEnabled, syncPayoutStatus } from "@/server/emergency/payments";
@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function EmergencyCaregiverDashboard({ searchParams }: { searchParams: { error?: string; payouts?: string } }) {
   const { userId } = auth();
   if (!userId) redirect(signInUrl(ROUTES.emergencyCaregiverDashboard));
-  let caregiver = await getCaregiverByClerkUserId(userId, false).catch(() => null);
+  let caregiver = await getCaregiverByAuthUserId(userId, false).catch(() => null);
   if (!caregiver) redirect(ROUTES.caregiverRegister);
 
   if (searchParams.payouts === "return" && caregiver.stripeAccountId) {

@@ -12,9 +12,9 @@ import { ROUTES, signInUrl } from "@/lib/routes";
 export const dynamic = "force-dynamic";
 
 export default async function EmergencyBookingsPage() {
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) redirect(signInUrl(ROUTES.emergencyBookings));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
+  const { userId: authUserId } = auth();
+  if (!authUserId) redirect(signInUrl(ROUTES.emergencyBookings));
+  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) redirect(ROUTES.emergency);
 
   const [asFamily, asCaregiver] = await Promise.all([listBookingsForUser(user.id, "family"), listBookingsForUser(user.id, "caregiver")]);

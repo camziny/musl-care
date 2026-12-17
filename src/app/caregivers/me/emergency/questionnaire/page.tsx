@@ -4,7 +4,7 @@ import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { PendingButton } from "@/components/ui/PendingButton";
 import { FormSection, Label, NativeSelect, StickyActions, Textarea, fieldClass } from "@/components/ui/Field";
 import { ErrorBanner } from "@/components/emergency/EmergencyBadges";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import { submitQuestionnaire } from "@/app/actions/emergency";
 import { ROUTES, signInUrl } from "@/lib/routes";
 
@@ -16,7 +16,7 @@ const AGES = ["Infants (0–1)", "Toddlers (1–3)", "Children (4–12)", "Teens
 export default async function EmergencyQuestionnairePage({ searchParams }: { searchParams: { error?: string } }) {
   const { userId } = auth();
   if (!userId) redirect(signInUrl(`${ROUTES.emergencyCaregiverDashboard}/questionnaire`));
-  const caregiver = await getCaregiverByClerkUserId(userId, false).catch(() => null);
+  const caregiver = await getCaregiverByAuthUserId(userId, false).catch(() => null);
   if (!caregiver) redirect(ROUTES.caregiverRegister);
 
   return (

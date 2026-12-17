@@ -6,7 +6,7 @@ import * as yup from "yup";
 const userSchema = yup.object().shape({
   email: yup.string().email().required(),
   name: yup.string().nullable(),
-  clerkUserId: yup.string().required(),
+  authUserId: yup.string().required(),
 });
 
 export const createUserFromClerk = async (data: any) => {
@@ -14,7 +14,7 @@ export const createUserFromClerk = async (data: any) => {
     await userSchema.validate(data);
 
     const existingUser = await db.query.users.findFirst({
-      where: (model, { eq }) => eq(model.clerkUserId, data.clerkUserId),
+      where: (model, { eq }) => eq(model.authUserId, data.authUserId),
     });
 
     if (existingUser) {
@@ -22,7 +22,7 @@ export const createUserFromClerk = async (data: any) => {
         const [updated] = await db
           .update(users)
           .set({ publicName: data.name, updatedAt: new Date() })
-          .where(eq(users.clerkUserId, data.clerkUserId))
+          .where(eq(users.authUserId, data.authUserId))
           .returning();
         return updated;
       }
@@ -32,7 +32,7 @@ export const createUserFromClerk = async (data: any) => {
     const [createdUser] = await db
       .insert(users)
       .values({
-        clerkUserId: data.clerkUserId,
+        authUserId: data.authUserId,
         publicName: data.name ?? null,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -57,9 +57,9 @@ export const createUserFromClerk = async (data: any) => {
   }
 };
 
-export const deleteUserFromClerk = async (clerkUserId: string) => {
+export const deleteUserFromClerk = async (authUserId: string) => {
   try {
-    await db.delete(users).where(eq(users.clerkUserId, clerkUserId));
+    await db.delete(users).where(eq(users.authUserId, authUserId));
   } catch (error: any) {
     console.error(`Error in deleting user: ${error.message}`);
     throw error;

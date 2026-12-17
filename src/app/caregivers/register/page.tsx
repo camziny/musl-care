@@ -3,7 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { db, careGivers, userTypeEnum } from "@/server/db/schema";
 import { redirect } from "next/navigation";
 import { ROUTES, signInUrl } from "@/lib/routes";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import ClientRegisterForm from "./ClientRegisterForm";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { CaregiverTypeChoice, parseCaregiverMode } from "./CaregiverTypeChoice";
@@ -12,8 +12,8 @@ export type FormState = { ok: boolean; message?: string; redirectTo?: string };
 
 async function registerAction(_: FormState, formData: FormData): Promise<FormState> {
   "use server";
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) return { ok: false, message: "Please sign in" };
+  const { userId: authUserId } = auth();
+  if (!authUserId) return { ok: false, message: "Please sign in" };
 
   const name = (formData.get("name") as string)?.trim();
   const phoneNumber = (formData.get("phoneNumber") as string)?.trim();
@@ -40,7 +40,7 @@ async function registerAction(_: FormState, formData: FormData): Promise<FormSta
   let availabilityParsed: any = [];
   try { availabilityParsed = JSON.parse(availabilityJson); } catch {}
 
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
+  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) return { ok: false, message: "User not found" };
 
   const existing = await db.query.careGivers.findFirst({ where: (m, { eq }) => eq(m.userId, user.id) });
@@ -100,7 +100,7 @@ export default async function CareGiverRegisterPage({ searchParams }: { searchPa
   const { userId } = auth();
   if (!userId) redirect(signInUrl(ROUTES.caregiverRegister));
   // One profile per user: send existing caregivers to their profile instead.
-  if (await getCaregiverByClerkUserId(userId, false).catch(() => null)) redirect(ROUTES.myCaregiverProfile);
+  if (await getCaregiverByAuthUserId(userId, false).catch(() => null)) redirect(ROUTES.myCaregiverProfile);
 
   const caregiverMode = parseCaregiverMode(searchParams.type);
   if (!caregiverMode) {

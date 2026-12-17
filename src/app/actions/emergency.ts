@@ -26,9 +26,9 @@ const withError = (path: string, message: string) =>
   `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(message)}`;
 
 async function requireDbUser(returnTo: string) {
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) redirect(signInUrl(returnTo));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
+  const { userId: authUserId } = auth();
+  if (!authUserId) redirect(signInUrl(returnTo));
+  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) throw new Error("User not found");
   return user;
 }

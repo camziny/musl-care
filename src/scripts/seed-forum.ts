@@ -4,11 +4,11 @@ dotenv.config();
 import { db, users, forumCategories, forumPosts, forumComments, commentLikes, contentReports } from "@/server/db/schema";
 import { eq } from "drizzle-orm";
 
-async function getOrCreateUser(clerkUserId: string, publicName: string, city?: string, state?: string) {
-  let user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
+async function getOrCreateUser(authUserId: string, publicName: string, city?: string, state?: string) {
+  let user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (user) return user;
   const [created] = await db.insert(users).values({
-    clerkUserId,
+    authUserId,
     publicName,
     locationCity: city ?? null as any,
     locationState: state ?? null as any,
@@ -67,10 +67,10 @@ async function main() {
     { id: "seed_user_11", name: "Fatima", city: "San Jose", state: "CA" },
     { id: "seed_user_12", name: "Ali", city: "Cleveland", state: "OH" },
   ];
-  const usersList = [] as Array<{ id: number; clerkUserId: string; publicName: string }>;
+  const usersList = [] as Array<{ id: number; authUserId: string; publicName: string }>;
   for (const u of userSeeds) {
     const created = await getOrCreateUser(u.id, u.name, u.city, u.state);
-    usersList.push({ id: created.id, clerkUserId: created.clerkUserId, publicName: created.publicName || "" });
+    usersList.push({ id: created.id, authUserId: created.authUserId, publicName: created.publicName || "" });
   }
   console.log(`Users ensured: ${usersList.length}`);
 
