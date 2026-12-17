@@ -6,25 +6,23 @@ import { markPaymentHeld } from "@/server/emergency/bookings";
 
 export const dynamic = "force-dynamic";
 
+function verifyEvent(body: string, signature: string, secrets: string[]): Stripe.Event | null {
+  for (const secret of secrets) {
+    try {
+      return stripe().webhooks.constructEvent(body, signature, secret);
+    } catch {}
+  }
+  return null;
+}
+
 export async function POST(req: Request) {
-  // Stripe sends connected-account events (account.updated) only to a separate Connect endpoint
-  // with its own signing secret. `stripe listen` signs both kinds with one secret.
+  // The platform and Connect endpoints have separate signing secrets.
   const secrets = [process.env.STRIPE_WEBHOOK_SECRET, process.env.STRIPE_CONNECT_WEBHOOK_SECRET].filter(
     (s): s is string => Boolean(s),
   );
   if (secrets.length === 0) return new Response("Stripe webhook not configured", { status: 500 });
 
-  const body = await req.text();
-  const signature = req.headers.get("stripe-signature") ?? "";
-  let event: Stripe.Event | undefined;
-  for (const secret of secrets) {
-    try {
-      event = stripe().webhooks.constructEvent(body, signature, secret);
-      break;
-    } catch {
-      // Try the next secret.
-    }
-  }
+  const event = verifyEvent(await req.text(), req.headers.get("stripe-signature") ?? "", secrets);
   if (!event) return new Response("Invalid signature", { status: 400 });
 
   switch (event.type) {
