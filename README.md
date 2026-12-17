@@ -65,7 +65,7 @@ Every user has one role: `free` (the default), `premium`, `lux` or `admin`. Admi
 pnpm auth:set-role someone@example.com admin
 ```
 
-The change applies on the user's next request.
+Sessions cache the role in a cookie for up to five minutes, so the change applies when that cache expires or the user signs in again.
 
 ---
 

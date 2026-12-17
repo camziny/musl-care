@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./schema";
 import { requireDbUser } from "@/server/session";
 import { careGivers, jobListings, careSeekers, forumCategories, forumPosts, forumComments, commentLikes, contentReports, notifications, directMessages } from "./schema";
@@ -26,7 +27,7 @@ export async function getCaregiver(id: number) {
   return careGiver;
 }
 
-export async function getCaregiverByAuthUserId(authUserId: string, throwOnNotFound = true) {
+export const getCaregiverByAuthUserId = cache(async (authUserId: string, throwOnNotFound = true) => {
   const user = await db.query.users.findFirst({
     where: (model, { eq }) => eq(model.authUserId, authUserId),
   });
@@ -46,7 +47,7 @@ export async function getCaregiverByAuthUserId(authUserId: string, throwOnNotFou
   }
 
   return careGiver;
-}
+});
 
 export async function createCaregiver(data: CareGiver) {
   const { dbUser } = await requireDbUser();

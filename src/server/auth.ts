@@ -11,6 +11,7 @@ export const auth = betterAuth({
     provider: "pg",
     schema: { user: authUser, session: authSession, account: authAccount, verification: authVerification },
   }),
+  session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

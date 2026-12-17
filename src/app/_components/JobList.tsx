@@ -171,8 +171,8 @@ const getCareTypeIcon = (careType: string | null): string => {
 };
 
 export default async function JobList() {
-  const user = (await getSession())?.user;
-  const jobs = await getJobListings();
+  const [session, jobs] = await Promise.all([getSession(), getJobListings()]);
+  const user = session?.user;
 
   const enhancedJobs = await Promise.all(jobs.map(async (job) => {
     try {
