@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { revalidatePath } from "next/cache";
 import { db, jobListings, careSeekers } from "@/server/db/schema";
 import { SQL } from "drizzle-orm";
@@ -66,9 +66,9 @@ export async function submitCareSeekingRequest(data: CareRequestInput) {
   
   
   try {
-    const { userId: clerkUserId } = auth();
+    const authUserId = (await getSession())?.user.id;
     
-    if (!clerkUserId) {
+    if (!authUserId) {
       console.error("[SERVER] No authenticated user found");
       return { 
         success: false, 
@@ -78,11 +78,11 @@ export async function submitCareSeekingRequest(data: CareRequestInput) {
     
     
     const user = await db.query.users.findFirst({
-      where: (model, { eq }) => eq(model.clerkUserId, clerkUserId),
+      where: (model, { eq }) => eq(model.authUserId, authUserId),
     });
 
     if (!user) {
-      console.error("[SERVER] User not found for clerkUserId:", clerkUserId);
+      console.error("[SERVER] User not found for authUserId:", authUserId);
       return { 
         success: false, 
         error: "User not found" 
@@ -154,7 +154,7 @@ export async function submitCareSeekingRequest(data: CareRequestInput) {
           title: jobTitle,
           description: description,
           creator: data.guardianName || "Anonymous",
-          creatorUserId: clerkUserId,
+          creatorUserId: authUserId,
           datePosted: new Date(),
           
           guardianName: data.guardianName,

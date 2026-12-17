@@ -1,6 +1,6 @@
 import { ROUTES, signInUrl } from "@/lib/routes";
 import {
-  getCaregiverByClerkUserId,
+  getCaregiverByAuthUserId,
   deleteCareGiver,
   updateCareGiver,
 } from "@/server/db/queries";
@@ -19,7 +19,7 @@ import {
   AvailabilityType,
   ImageData 
 } from "@/utils/types";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import Image from "next/image";
 import Link from "next/link";
 import ClientSubmitButton from "./ClientSubmitButton";
@@ -35,11 +35,11 @@ export default async function CareGiverSettings({
   params: { id: string };
   searchParams: { error?: string };
 }) {
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) {
+  const authUserId = (await getSession())?.user.id;
+  if (!authUserId) {
     redirect(signInUrl(ROUTES.myCaregiverProfile));
   }
-  const careGiver = await getCaregiverByClerkUserId(clerkUserId);
+  const careGiver = await getCaregiverByAuthUserId(authUserId);
   
   if (!careGiver) {
     redirect("/");

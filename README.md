@@ -42,6 +42,33 @@ To get a local copy up and running, follow these simple steps.
 
 ---
 
+## Accounts and sign-in
+
+Sign-in uses [Better Auth](https://www.better-auth.com) with email and password. The config is in `src/server/auth.ts`. Server code reads the signed-in user with `getSession()` or `requireUser()` from `src/server/session.ts`.
+
+Better Auth stores its data in the `auth_user`, `auth_session`, `auth_account` and `auth_verification` tables. Signing up also creates a row in our `users` table, linked by `users.auth_user_id`.
+
+Until `RESEND_API_KEY` is set, verification and password reset emails are printed to the server console, links included. Users can sign in without verifying their email.
+
+| Variable | Purpose |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | Signs sessions and tokens. Generate one with `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | The app's base URL: `http://localhost:3000` locally, `https://ayah-care.vercel.app` on Vercel |
+| `RESEND_API_KEY` | Sends email through Resend |
+| `EMAIL_FROM` | Sender address for email, such as `AyaCare <hello@example.com>` |
+
+### Roles
+
+Every user has one role: `free` (the default), `premium`, `lux` or `admin`. Admins can open `/admin/caregivers` and `/admin/businesses`. To change a role, run this against the database the user signed up on:
+
+```sh
+pnpm auth:set-role someone@example.com admin
+```
+
+The change applies on the user's next request.
+
+---
+
 ## Emergency/backup caregiving
 
 Families book a vetted caregiver on short notice at `/emergency` for a flat fee. The fee is held on their card and captured when the job is complete. Caregivers manage vetting, payouts and availability at `/caregivers/me/emergency`. Admins review vetting at `/admin/caregivers`. Business rules (fee, timeouts, booking window) live in `src/lib/emergency/config.ts`.

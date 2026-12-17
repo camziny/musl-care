@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { Check } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { PendingButton } from "@/components/ui/PendingButton";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import { getOrCreateVetting } from "@/server/emergency/vetting";
 import { startBackgroundCheck } from "@/app/actions/emergency";
 import { ROUTES, signInUrl } from "@/lib/routes";
@@ -19,8 +19,8 @@ export const dynamic = "force-dynamic";
 const INCLUDED = ["Criminal record check", "Identity verification", "Address history verification", "Reference checks"];
 
 export default async function BackgroundCheckPage() {
-  const { userId } = auth();
-  const caregiver = userId ? await getCaregiverByClerkUserId(userId, false).catch(() => null) : null;
+  const userId = (await getSession())?.user.id;
+  const caregiver = userId ? await getCaregiverByAuthUserId(userId, false).catch(() => null) : null;
   const vetting = caregiver ? await getOrCreateVetting(caregiver.id) : null;
 
   return (

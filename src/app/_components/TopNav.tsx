@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/routes";
+import { AccountMenu, useSignOut, type AccountUser } from "@/components/auth/AccountMenu";
 
 const navItems = [
   { href: "/caregivers", label: "Caregivers" },
@@ -17,8 +17,9 @@ const navItems = [
   { href: "/about", label: "About" },
 ];
 
-export function TopNav({ hasCaregiverProfile = false }: { hasCaregiverProfile?: boolean }) {
+export function TopNav({ user, hasCaregiverProfile = false }: { user: AccountUser | null; hasCaregiverProfile?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
+  const signOut = useSignOut();
   const pathname = usePathname();
 
   useEffect(() => setIsOpen(false), [pathname]);
@@ -52,25 +53,26 @@ export function TopNav({ hasCaregiverProfile = false }: { hasCaregiverProfile?: 
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          <SignedOut>
-            <SignInButton mode="modal">
-              <Button variant="ghost" size="sm">Sign in</Button>
-            </SignInButton>
-            <Button asChild size="sm">
-              <Link href={ROUTES.findCare}>Find care</Link>
-            </Button>
-          </SignedOut>
-          <SignedIn>
-            <Button asChild variant="ghost" size="sm">
-              <Link href={profileLink.href}>{profileLink.label}</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href={ROUTES.findCare}>Find care</Link>
-            </Button>
-            <div className="ml-2">
-              <UserButton afterSignOutUrl="/" />
-            </div>
-          </SignedIn>
+          {user ? (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href={profileLink.href}>{profileLink.label}</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href={ROUTES.findCare}>Find care</Link>
+              </Button>
+              <AccountMenu user={user} />
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href={ROUTES.signIn}>Sign in</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href={ROUTES.findCare}>Find care</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -102,19 +104,21 @@ export function TopNav({ hasCaregiverProfile = false }: { hasCaregiverProfile?: 
               <Button asChild>
                 <Link href={ROUTES.findCare}>Find care</Link>
               </Button>
-              <SignedIn>
+              {user ? (
+                <>
+                  <Button asChild variant="outline">
+                    <Link href={profileLink.href}>{profileLink.label}</Link>
+                  </Button>
+                  <p className="truncate pt-2 text-center text-xs text-muted-foreground">{user.email}</p>
+                  <Button variant="ghost" onClick={signOut}>
+                    Sign out
+                  </Button>
+                </>
+              ) : (
                 <Button asChild variant="outline">
-                  <Link href={profileLink.href}>{profileLink.label}</Link>
+                  <Link href={ROUTES.signIn}>Sign in</Link>
                 </Button>
-                <div className="flex justify-center pt-2">
-                  <UserButton afterSignOutUrl="/" />
-                </div>
-              </SignedIn>
-              <SignedOut>
-                <SignInButton mode="modal">
-                  <Button variant="outline" className="w-full">Sign in</Button>
-                </SignInButton>
-              </SignedOut>
+              )}
             </div>
           </nav>
         </div>

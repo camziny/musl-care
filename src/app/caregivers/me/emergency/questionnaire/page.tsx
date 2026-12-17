@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { PendingButton } from "@/components/ui/PendingButton";
 import { FormSection, Label, NativeSelect, StickyActions, Textarea, fieldClass } from "@/components/ui/Field";
 import { ErrorBanner } from "@/components/emergency/EmergencyBadges";
-import { getCaregiverByClerkUserId } from "@/server/db/queries";
+import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import { submitQuestionnaire } from "@/app/actions/emergency";
 import { ROUTES, signInUrl } from "@/lib/routes";
 
@@ -14,9 +14,9 @@ const HOURS = ["Weekday daytime", "Weekday evenings", "Overnight", "Weekends"];
 const AGES = ["Infants (0–1)", "Toddlers (1–3)", "Children (4–12)", "Teens", "Elderly adults"];
 
 export default async function EmergencyQuestionnairePage({ searchParams }: { searchParams: { error?: string } }) {
-  const { userId } = auth();
+  const userId = (await getSession())?.user.id;
   if (!userId) redirect(signInUrl(`${ROUTES.emergencyCaregiverDashboard}/questionnaire`));
-  const caregiver = await getCaregiverByClerkUserId(userId, false).catch(() => null);
+  const caregiver = await getCaregiverByAuthUserId(userId, false).catch(() => null);
   if (!caregiver) redirect(ROUTES.caregiverRegister);
 
   return (

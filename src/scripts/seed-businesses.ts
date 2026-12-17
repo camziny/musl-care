@@ -45,10 +45,10 @@ const adjectives = ["Crescent", "Noor", "Barakah", "Rahma", "Amal", "Safa", "Saf
 const nouns = ["Care", "Tutoring", "Daycare", "Catering", "Bakery", "Clinic", "Therapy", "Legal", "Travel", "Boutique", "Foods", "Services"];
 
 async function ensureExampleUser() {
-  const clerkId = "seed-user";
-  let user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkId) });
+  const authUserId = "seed-user";
+  let user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) {
-    const [u] = await db.insert(users).values({ clerkUserId: clerkId }).returning();
+    const [u] = await db.insert(users).values({ authUserId: authUserId }).returning();
     user = u;
   }
   return user;

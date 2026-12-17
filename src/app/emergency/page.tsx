@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { MapPin } from "lucide-react";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -24,8 +24,8 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const param = (sp: SearchParams, key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
 
 export default async function EmergencyPage({ searchParams }: { searchParams: SearchParams }) {
-  const { userId: clerkUserId } = auth();
-  const dbUser = clerkUserId ? await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) }) : null;
+  const authUserId = (await getSession())?.user.id;
+  const dbUser = authUserId ? await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) }) : null;
 
   const startRaw = param(searchParams, "start");
   const endRaw = param(searchParams, "end");
@@ -57,7 +57,7 @@ export default async function EmergencyPage({ searchParams }: { searchParams: Se
         title="Emergency/Backup Caregiving"
         description={`Book a vetted caregiver on short notice. A flat ${formatCents(EMERGENCY.feeCents)} is held on your card and only charged once the job is done.`}
         actions={
-          clerkUserId ? (
+          authUserId ? (
             <Button asChild variant="outline">
               <Link href={ROUTES.emergencyBookings}>My bookings</Link>
             </Button>

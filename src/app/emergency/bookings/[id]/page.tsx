@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { ArrowLeft, Phone } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -32,9 +32,9 @@ export default async function EmergencyBookingPage({
 }) {
   const bookingId = Number(params.id);
   if (!Number.isInteger(bookingId)) notFound();
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) redirect(signInUrl(`/emergency/bookings/${bookingId}`));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
+  const authUserId = (await getSession())?.user.id;
+  if (!authUserId) redirect(signInUrl(`/emergency/bookings/${bookingId}`));
+  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) notFound();
 
   // Catch up on anything the webhook/cron hasn't processed yet. Only parties to the booking can trigger it.

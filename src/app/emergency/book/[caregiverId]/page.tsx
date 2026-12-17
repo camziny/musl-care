@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { ArrowLeft } from "lucide-react";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -25,9 +25,9 @@ export default async function BookEmergencyCaregiverPage({
   const caregiverId = Number(params.caregiverId);
   if (!Number.isInteger(caregiverId)) notFound();
 
-  const { userId: clerkUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   const here = `/emergency/book/${caregiverId}?${new URLSearchParams(searchParams as Record<string, string>).toString()}`;
-  if (!clerkUserId) redirect(signInUrl(here));
+  if (!authUserId) redirect(signInUrl(here));
 
   const caregiver = await db.query.careGivers.findFirst({ where: (m, { eq }) => eq(m.id, caregiverId) });
   if (!caregiver) notFound();
@@ -40,7 +40,7 @@ export default async function BookEmergencyCaregiverPage({
 
   // Families must complete the care questionnaire before booking.
   const careRequests = await db.query.jobListings.findMany({
-    where: (m, { eq }) => eq(m.creatorUserId, clerkUserId),
+    where: (m, { eq }) => eq(m.creatorUserId, authUserId),
     orderBy: (m, { desc }) => desc(m.createdAt),
     columns: { id: true, title: true, address: true, city: true, state: true, phoneNumber: true },
   });

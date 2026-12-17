@@ -1,6 +1,6 @@
 "use server";
 
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { getSession, requireUser } from "@/server/session";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -26,9 +26,9 @@ const withError = (path: string, message: string) =>
   `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(message)}`;
 
 async function requireDbUser(returnTo: string) {
-  const { userId: clerkUserId } = auth();
-  if (!clerkUserId) redirect(signInUrl(returnTo));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.clerkUserId, clerkUserId) });
+  const authUserId = (await getSession())?.user.id;
+  if (!authUserId) redirect(signInUrl(returnTo));
+  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) throw new Error("User not found");
   return user;
 }
@@ -165,10 +165,10 @@ export async function setEmergencyAvailability(available: boolean) {
 export async function startPayoutOnboarding() {
   const { caregiver } = await requireCaregiver();
   if (!paymentsEnabled()) redirect(withError(DASHBOARD, "Payments aren't configured in this environment."));
-  const clerk = await currentUser();
+  const { email } = await requireUser();
   const { accountId, url } = await createConnectOnboardingLink({
     existingAccountId: caregiver.stripeAccountId,
-    email: clerk?.emailAddresses[0]?.emailAddress,
+    email,
     returnUrl: `${appUrl()}${DASHBOARD}?payouts=return`,
     refreshUrl: `${appUrl()}${DASHBOARD}?payouts=refresh`,
   });
@@ -187,12 +187,12 @@ export type BookingFormState = { error?: string };
 export async function createBookingAction(_: BookingFormState, formData: FormData): Promise<BookingFormState> {
   const caregiverId = Number(formData.get("caregiverId"));
   const user = await requireDbUser(`/emergency/book/${caregiverId}`);
-  const clerk = await currentUser();
+  const { email } = await requireUser();
 
   const careRequestId = Number(formData.get("careRequestId")) || null;
   if (careRequestId) {
     const own = await db.query.jobListings.findFirst({
-      where: (m, { and, eq }) => and(eq(m.id, careRequestId), eq(m.creatorUserId, clerk!.id)),
+      where: (m, { and, eq }) => and(eq(m.id, careRequestId), eq(m.creatorUserId, user.authUserId)),
     });
     if (!own) return { error: "Choose one of your care requests." };
   } else {
@@ -207,7 +207,7 @@ export async function createBookingAction(_: BookingFormState, formData: FormDat
   try {
     ({ redirectUrl } = await createBooking({
       familyUserId: user.id,
-      familyEmail: clerk?.emailAddresses[0]?.emailAddress,
+      familyEmail: email,
       careRequestId,
       caregiverId,
       start: new Date(String(formData.get("start"))),
