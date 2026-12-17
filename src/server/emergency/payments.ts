@@ -73,7 +73,7 @@ export async function syncPayoutStatus(caregiver: { id: number; stripeAccountId:
   return enabled;
 }
 
-export function accountPayoutsEnabled(account: Stripe.Account) {
+function accountPayoutsEnabled(account: Stripe.Account) {
   return Boolean(account.payouts_enabled && account.capabilities?.transfers === "active");
 }
 

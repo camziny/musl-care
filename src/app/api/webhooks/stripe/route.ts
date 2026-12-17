@@ -1,16 +1,19 @@
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import { and, eq } from "drizzle-orm";
 import { db, careGivers, emergencyBookings } from "@/server/db/schema";
-import { stripe, accountPayoutsEnabled } from "@/server/emergency/payments";
+import { stripe, getPayoutsEnabled } from "@/server/emergency/payments";
 import { markPaymentHeld } from "@/server/emergency/bookings";
 
 export const dynamic = "force-dynamic";
 
 function verifyEvent(body: string, signature: string, secrets: string[]): Stripe.Event | null {
+  const webhooks = stripe().webhooks;
   for (const secret of secrets) {
     try {
-      return stripe().webhooks.constructEvent(body, signature, secret);
-    } catch {}
+      return webhooks.constructEvent(body, signature, secret);
+    } catch (err) {
+      if (!(err instanceof Stripe.errors.StripeSignatureVerificationError)) throw err;
+    }
   }
   return null;
 }
@@ -45,11 +48,12 @@ export async function POST(req: Request) {
       break;
     }
     case "account.updated": {
-      const account = event.data.object;
+      // Events can arrive out of order, so read the account's current state instead of the event's snapshot.
+      const accountId = event.data.object.id;
       await db
         .update(careGivers)
-        .set({ payoutsEnabled: accountPayoutsEnabled(account) })
-        .where(eq(careGivers.stripeAccountId, account.id));
+        .set({ payoutsEnabled: await getPayoutsEnabled(accountId) })
+        .where(eq(careGivers.stripeAccountId, accountId));
       break;
     }
     case "charge.refunded":
