@@ -6,9 +6,8 @@ export const dynamic = "force-dynamic";
  * Advances emergency bookings on a clock: expires unanswered requests, sends the
  * "is the job complete?" text, and auto-pays at the end time.
  *
- * Needs to be hit about once a minute. Vercel Cron only runs every minute on Pro, so on
- * Hobby point an external scheduler (e.g. Upstash QStash or cron-job.org) at this URL with
- * `Authorization: Bearer $CRON_SECRET`.
+ * Scheduled by Vercel Cron in vercel.json, which sends `Authorization: Bearer $CRON_SECRET`.
+ * Runs hourly while there are no users; the EMERGENCY timings assume about once a minute.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
