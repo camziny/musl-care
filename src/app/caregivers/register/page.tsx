@@ -1,5 +1,5 @@
 import React from "react";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { db, careGivers, userTypeEnum } from "@/server/db/schema";
 import { redirect } from "next/navigation";
 import { ROUTES, signInUrl } from "@/lib/routes";
@@ -12,7 +12,7 @@ export type FormState = { ok: boolean; message?: string; redirectTo?: string };
 
 async function registerAction(_: FormState, formData: FormData): Promise<FormState> {
   "use server";
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   if (!authUserId) return { ok: false, message: "Please sign in" };
 
   const name = (formData.get("name") as string)?.trim();
@@ -97,7 +97,7 @@ async function registerAction(_: FormState, formData: FormData): Promise<FormSta
 }
 
 export default async function CareGiverRegisterPage({ searchParams }: { searchParams: { type?: string } }) {
-  const { userId } = auth();
+  const userId = (await getSession())?.user.id;
   if (!userId) redirect(signInUrl(ROUTES.caregiverRegister));
   // One profile per user: send existing caregivers to their profile instead.
   if (await getCaregiverByAuthUserId(userId, false).catch(() => null)) redirect(ROUTES.myCaregiverProfile);

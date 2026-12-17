@@ -1,18 +1,17 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { db, careSeekers } from "@/server/db/schema";
+import { getSession } from "@/server/session";
 
 export type Role = "free" | "premium" | "lux" | "admin";
 
 export async function requireRole(allowed: Role[]) {
-  const { userId, sessionClaims } = auth();
-  if (!userId) {
+  const session = await getSession();
+  if (!session) {
     return { ok: false, reason: "unauthenticated" as const };
   }
-  const rolesClaim = (sessionClaims as any)?.roles as string[] | undefined;
-  const userRoles: Role[] = Array.isArray(rolesClaim) && rolesClaim.length > 0 ? (rolesClaim as Role[]) : ["free"];
-  const isAllowed = userRoles.some((r) => allowed.includes(r));
+  const userRoles = (session.user.role ?? "free").split(",");
+  const isAllowed = userRoles.some((r) => allowed.includes(r as Role));
   if (!isAllowed) {
     return { ok: false, reason: "forbidden" as const };
   }
@@ -20,7 +19,7 @@ export async function requireRole(allowed: Role[]) {
 }
 
 export async function checkCareSeeker() {
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   if (!authUserId) {
     return { 
       success: false, 

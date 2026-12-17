@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { BookingStatusBadge } from "@/components/emergency/BookingStatusBadge";
@@ -12,7 +12,7 @@ import { ROUTES, signInUrl } from "@/lib/routes";
 export const dynamic = "force-dynamic";
 
 export default async function EmergencyBookingsPage() {
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   if (!authUserId) redirect(signInUrl(ROUTES.emergencyBookings));
   const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!user) redirect(ROUTES.emergency);

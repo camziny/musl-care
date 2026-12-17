@@ -1,7 +1,7 @@
 import { ROUTES, signInUrl } from "@/lib/routes";
 import { getJobListings } from "@/server/db/queries";
 import Link from "next/link";
-import { currentUser } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { MapPin, Calendar, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -171,7 +171,7 @@ const getCareTypeIcon = (careType: string | null): string => {
 };
 
 export default async function JobList() {
-  const user = await currentUser();
+  const user = (await getSession())?.user;
   const jobs = await getJobListings();
 
   const enhancedJobs = await Promise.all(jobs.map(async (job) => {

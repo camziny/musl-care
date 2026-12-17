@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { ArrowLeft } from "lucide-react";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -25,7 +25,7 @@ export default async function BookEmergencyCaregiverPage({
   const caregiverId = Number(params.caregiverId);
   if (!Number.isInteger(caregiverId)) notFound();
 
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   const here = `/emergency/book/${caregiverId}?${new URLSearchParams(searchParams as Record<string, string>).toString()}`;
   if (!authUserId) redirect(signInUrl(here));
 

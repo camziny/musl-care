@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { revalidatePath } from "next/cache";
 import { db, jobListings, careSeekers } from "@/server/db/schema";
 import { SQL } from "drizzle-orm";
@@ -66,7 +66,7 @@ export async function submitCareSeekingRequest(data: CareRequestInput) {
   
   
   try {
-    const { userId: authUserId } = auth();
+    const authUserId = (await getSession())?.user.id;
     
     if (!authUserId) {
       console.error("[SERVER] No authenticated user found");

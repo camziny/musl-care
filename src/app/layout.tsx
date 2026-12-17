@@ -7,7 +7,6 @@ import { Toaster } from "sonner";
 import { NextSSRPlugin } from "@uploadthing/react/next-ssr-plugin";
 import { extractRouterConfig } from "uploadthing/server";
 import { ourFileRouter } from "./api/uploadthing/core";
-import EnsureUserExists from "./_components/EnsureUserExists";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -29,7 +28,6 @@ export default function RootLayout({
       <html lang="en">
         <NextSSRPlugin routerConfig={extractRouterConfig(ourFileRouter)} />
         <body className={`font-sans ${inter.className}`}>
-          <EnsureUserExists />
           <TopNav />
           <main className="min-h-[calc(100vh-4rem)] pt-16">{children}</main>
           <footer className="border-t">

@@ -3,7 +3,7 @@ import { getForumPost, listForumComments, getUsersPublic, MessagingLockedError }
 import { redirect } from "next/navigation";
 import { ErrorBanner } from "@/components/emergency/EmergencyBadges";
 import { addForumComment, toggleLikeComment, sendDirectMessage, reportContent } from "@/app/actions/forum";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { revalidatePath } from "next/cache";
 import { ClientCommentForm } from "@/app/forum/_components/ClientCommentForm";
 import { Button } from "@/components/ui/Button";
@@ -32,7 +32,7 @@ export default async function PostPage({ params, searchParams }: { params: { id:
   const authorIds = Array.from(new Set([post.authorUserId, ...comments.map(c => c.authorUserId)]));
   const authors = await getUsersPublic(authorIds);
   const authorById = new Map(authors.map(a => [a.id, a]));
-  const { userId } = auth();
+  const userId = (await getSession())?.user.id;
   async function like(formData: FormData) {
     "use server";
     const commentId = Number(formData.get("commentId"));

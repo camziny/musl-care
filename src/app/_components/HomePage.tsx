@@ -1,7 +1,7 @@
 import { ROUTES } from "@/lib/routes";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { Button } from "@/components/ui/Button";
 import { getCaregiverByAuthUserId } from "@/server/db/queries";
 import CareGiverList from "./CareGiverList";
@@ -10,7 +10,7 @@ import { FeatureTiles } from "./FeatureTiles";
 export const dynamic = "force-dynamic";
 
 const HomePage = async () => {
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   let hasProfile = false;
 
   if (authUserId) {

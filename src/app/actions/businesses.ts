@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { requireUser } from "@/server/session";
 import { db, businesses, users } from "@/server/db/schema";
 import { and, eq, ilike, or, sql } from "drizzle-orm";
 import { businessCreateSchema, businessUpdateSchema, type BusinessCreateInput, type BusinessListQuery } from "@/types/businesses";
@@ -16,8 +16,7 @@ function toSlug(input: string) {
 }
 
 export async function createBusiness(input: BusinessCreateInput) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const gate = await requireRole(["premium", "lux", "admin"]);
   if (!gate.ok) throw new Error(gate.reason === "forbidden" ? "Forbidden" : "Unauthorized");
 
@@ -64,8 +63,7 @@ export async function createBusiness(input: BusinessCreateInput) {
 }
 
 export async function updateBusiness(slug: string, input: any) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
 

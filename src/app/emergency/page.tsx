@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { MapPin } from "lucide-react";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -24,7 +24,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const param = (sp: SearchParams, key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
 
 export default async function EmergencyPage({ searchParams }: { searchParams: SearchParams }) {
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   const dbUser = authUserId ? await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) }) : null;
 
   const startRaw = param(searchParams, "start");

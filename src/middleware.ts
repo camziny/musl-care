@@ -1,13 +1,13 @@
-// middleware.ts
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
+import { signInUrl } from "@/lib/routes";
 
-const isProtectedRoute = createRouteMatcher(["/dashboard(.*)"]);
-
-export default clerkMiddleware((auth, request) => {
-  if (isProtectedRoute(request)) auth().protect();
-});
+export function middleware(request: NextRequest) {
+  if (getSessionCookie(request)) return NextResponse.next();
+  const { pathname, search } = request.nextUrl;
+  return NextResponse.redirect(new URL(signInUrl(pathname + search), request.url));
+}
 
 export const config = {
-  matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
-  // publicRoutes: ["/api/webhooks"],
+  matcher: ["/dashboard/:path*"],
 };

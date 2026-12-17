@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { Check } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 const INCLUDED = ["Criminal record check", "Identity verification", "Address history verification", "Reference checks"];
 
 export default async function BackgroundCheckPage() {
-  const { userId } = auth();
+  const userId = (await getSession())?.user.id;
   const caregiver = userId ? await getCaregiverByAuthUserId(userId, false).catch(() => null) : null;
   const vetting = caregiver ? await getOrCreateVetting(caregiver.id) : null;
 

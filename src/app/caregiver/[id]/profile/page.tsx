@@ -19,7 +19,7 @@ import {
   AvailabilityType,
   ImageData 
 } from "@/utils/types";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import Image from "next/image";
 import Link from "next/link";
 import ClientSubmitButton from "./ClientSubmitButton";
@@ -35,7 +35,7 @@ export default async function CareGiverSettings({
   params: { id: string };
   searchParams: { error?: string };
 }) {
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   if (!authUserId) {
     redirect(signInUrl(ROUTES.myCaregiverProfile));
   }

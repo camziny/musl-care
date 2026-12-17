@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { PendingButton } from "@/components/ui/PendingButton";
 import { Label, fieldClass } from "@/components/ui/Field";
@@ -13,7 +13,7 @@ import { ROUTES, signInUrl } from "@/lib/routes";
 export const dynamic = "force-dynamic";
 
 export default async function CaregiverAgreementsPage({ searchParams }: { searchParams: { error?: string } }) {
-  const { userId } = auth();
+  const userId = (await getSession())?.user.id;
   if (!userId) redirect(signInUrl(`${ROUTES.emergencyCaregiverDashboard}/agreements`));
   const caregiver = await getCaregiverByAuthUserId(userId, false).catch(() => null);
   if (!caregiver) redirect(ROUTES.caregiverRegister);

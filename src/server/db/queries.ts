@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./schema";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { getSession, requireUser } from "@/server/session";
 import { careGivers, users, jobListings, careSeekers, forumCategories, forumPosts, forumComments, commentLikes, contentReports, notifications, directMessages } from "./schema";
 import { and, eq, or, ilike, sql, inArray } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -49,8 +49,7 @@ export async function getCaregiverByAuthUserId(authUserId: string, throwOnNotFou
 }
 
 export async function createCaregiver(data: CareGiver) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
 
   let dbUser = await db.query.users.findFirst({
     where: (model, { eq }) => eq(model.authUserId, authUserId),
@@ -59,9 +58,6 @@ export async function createCaregiver(data: CareGiver) {
   if (!dbUser) {
     
     try {
-      const clerkUser = await currentUser();
-      if (!clerkUser) throw new Error("Could not fetch user data from Clerk");
-      
       const [newUser] = await db
         .insert(users)
         .values({
@@ -144,8 +140,7 @@ export async function createCaregiver(data: CareGiver) {
 }
 
 export async function updateCareGiver(id: number, data: Partial<CareGiver>) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
 
   const user = await db.query.users.findFirst({
     where: (model, { eq }) => eq(model.authUserId, authUserId),
@@ -205,8 +200,7 @@ export async function updateCareGiver(id: number, data: Partial<CareGiver>) {
 }
 
 export async function deleteCareGiver(id: number) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
 
   const user = await db.query.users.findFirst({
     where: (model, { eq }) => eq(model.authUserId, authUserId),
@@ -294,7 +288,7 @@ export interface JobFormData {
 
 export async function createJobForm(data: JobFormData) {
 
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   if (!authUserId) {
     console.error("[createJobForm] Unauthorized: No user ID found.");
     throw new Error("Unauthorized");
@@ -346,7 +340,7 @@ export async function createJobForm(data: JobFormData) {
 }
 
 export async function registerCareSeeker() {
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   if (!authUserId) {
     throw new Error("Unauthorized: No user ID found.");
   }
@@ -412,7 +406,7 @@ export async function getJobListing(id: number) {
 }
 
 export async function updateJobListing(id: number, data: Partial<JobFormData>) {
-  const { userId: authUserId } = auth();
+  const authUserId = (await getSession())?.user.id;
   if (!authUserId) {
     throw new Error("Unauthorized: No user ID found.");
   }
@@ -437,14 +431,10 @@ export async function updateJobListing(id: number, data: Partial<JobFormData>) {
 }
 
 export async function deleteJobListing(jobId: number) {
-  const user = await currentUser();
-
-  if (!user) {
-    throw new Error("Unauthorized: No user logged in.");
-  }
+  const { id: authUserId } = await requireUser();
 
   const dbUser = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, user.id),
+    where: (model, { eq }) => eq(model.authUserId, authUserId),
   });
 
   if (!dbUser) {
@@ -488,8 +478,7 @@ export async function ensureDefaultForumCategories() {
 }
 
 export async function createForumPost(input: { categoryId: number; title: string; content: string; tags?: string[]; attachments?: any[]; }) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
   const [row] = await db.insert(forumPosts).values({
@@ -532,8 +521,7 @@ export async function listForumComments(postId: number) {
 }
 
 export async function addForumComment(input: { postId: number; parentCommentId?: number | null; content: string; }) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
   const [row] = await db.insert(forumComments).values({
@@ -550,8 +538,7 @@ export async function addForumComment(input: { postId: number; parentCommentId?:
 }
 
 export async function toggleLikeComment(commentId: number) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
   const existing = await db.query.commentLikes.findFirst({ where: (m, { and, eq }) => and(eq(m.commentId, commentId), eq(m.userId, dbUser.id)) });
@@ -565,8 +552,7 @@ export async function toggleLikeComment(commentId: number) {
 }
 
 export async function reportContent(input: { targetType: "post" | "comment"; postId?: number; commentId?: number; reason: string; }) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
   await db.insert(contentReports).values({
@@ -591,8 +577,7 @@ export async function adminSetReportStatus(reportId: number, status: "open" | "r
 export class MessagingLockedError extends Error {}
 
 export async function sendDirectMessage(recipientUserId: number, content: string) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
   // Families can't message emergency-only caregivers until the caregiver accepts a booking.
@@ -604,8 +589,7 @@ export async function sendDirectMessage(recipientUserId: number, content: string
 }
 
 export async function listConversations() {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
   const messages = await db.query.directMessages.findMany({
@@ -616,8 +600,7 @@ export async function listConversations() {
 }
 
 export async function listMessagesWith(userId: number) {
-  const { userId: authUserId } = auth();
-  if (!authUserId) throw new Error("Unauthorized");
+  const { id: authUserId } = await requireUser();
   const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
   if (!dbUser) throw new Error("User not found");
   const messages = await db.query.directMessages.findMany({

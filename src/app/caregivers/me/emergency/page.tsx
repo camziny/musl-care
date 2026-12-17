@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/server/session";
 import { CheckCircle2, Circle, XCircle } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -20,7 +20,7 @@ import { ROUTES, signInUrl } from "@/lib/routes";
 export const dynamic = "force-dynamic";
 
 export default async function EmergencyCaregiverDashboard({ searchParams }: { searchParams: { error?: string; payouts?: string } }) {
-  const { userId } = auth();
+  const userId = (await getSession())?.user.id;
   if (!userId) redirect(signInUrl(ROUTES.emergencyCaregiverDashboard));
   let caregiver = await getCaregiverByAuthUserId(userId, false).catch(() => null);
   if (!caregiver) redirect(ROUTES.caregiverRegister);
