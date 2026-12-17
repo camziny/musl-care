@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/server/session";
+import { notFound } from "next/navigation";
+import { getDbUser, requireUserOrRedirect } from "@/server/session";
 import { ArrowLeft, Phone } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -19,7 +19,7 @@ import {
 } from "@/app/actions/emergency";
 import { AGREEMENTS } from "@/lib/emergency/agreements";
 import { formatCents, formatTimeRange, toE164 } from "@/lib/emergency/config";
-import { ROUTES, signInUrl } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
 
@@ -32,9 +32,8 @@ export default async function EmergencyBookingPage({
 }) {
   const bookingId = Number(params.id);
   if (!Number.isInteger(bookingId)) notFound();
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) redirect(signInUrl(`/emergency/bookings/${bookingId}`));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
+  await requireUserOrRedirect(`/emergency/bookings/${bookingId}`);
+  const user = await getDbUser();
   if (!user) notFound();
 
   // Catch up on anything the webhook/cron hasn't processed yet. Only parties to the booking can trigger it.

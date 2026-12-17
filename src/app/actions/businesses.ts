@@ -1,6 +1,6 @@
 "use server";
 
-import { requireUser } from "@/server/session";
+import { requireDbUser } from "@/server/session";
 import { db, businesses, users } from "@/server/db/schema";
 import { and, eq, ilike, or, sql } from "drizzle-orm";
 import { businessCreateSchema, businessUpdateSchema, type BusinessCreateInput, type BusinessListQuery } from "@/types/businesses";
@@ -16,14 +16,12 @@ function toSlug(input: string) {
 }
 
 export async function createBusiness(input: BusinessCreateInput) {
-  const { id: authUserId } = await requireUser();
   const gate = await requireRole(["premium", "lux", "admin"]);
   if (!gate.ok) throw new Error(gate.reason === "forbidden" ? "Forbidden" : "Unauthorized");
 
   const payload = await businessCreateSchema.validate(input, { abortEarly: false, stripUnknown: true });
 
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
 
   const baseSlug = toSlug(payload.name);
   let slug = baseSlug;
@@ -63,9 +61,7 @@ export async function createBusiness(input: BusinessCreateInput) {
 }
 
 export async function updateBusiness(slug: string, input: any) {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
 
   const existing = await db.query.businesses.findFirst({ where: (m, { eq }) => eq(m.slug, slug) });
   if (!existing) throw new Error("Not found");

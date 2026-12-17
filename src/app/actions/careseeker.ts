@@ -1,6 +1,6 @@
 "use server";
 
-import { getSession } from "@/server/session";
+import { getDbUser, getSession } from "@/server/session";
 import { revalidatePath } from "next/cache";
 import { db, jobListings, careSeekers } from "@/server/db/schema";
 import { SQL } from "drizzle-orm";
@@ -67,7 +67,6 @@ export async function submitCareSeekingRequest(data: CareRequestInput) {
   
   try {
     const authUserId = (await getSession())?.user.id;
-    
     if (!authUserId) {
       console.error("[SERVER] No authenticated user found");
       return { 
@@ -77,10 +76,7 @@ export async function submitCareSeekingRequest(data: CareRequestInput) {
     }
     
     
-    const user = await db.query.users.findFirst({
-      where: (model, { eq }) => eq(model.authUserId, authUserId),
-    });
-
+    const user = await getDbUser();
     if (!user) {
       console.error("[SERVER] User not found for authUserId:", authUserId);
       return { 

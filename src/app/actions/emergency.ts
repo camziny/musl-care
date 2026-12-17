@@ -1,13 +1,13 @@
 "use server";
 
-import { getSession, requireUser } from "@/server/session";
+import { requireDbUser } from "@/server/session";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db, careGivers, caregiverVetting } from "@/server/db/schema";
 import { EMERGENCY, isValidTimeZone } from "@/lib/emergency/config";
-import { ROUTES, signInUrl } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 import { requireRole } from "./userChecks";
 import {
   BookingError,
@@ -25,19 +25,11 @@ import { appUrl } from "@/server/emergency/env";
 const withError = (path: string, message: string) =>
   `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(message)}`;
 
-async function requireDbUser(returnTo: string) {
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) redirect(signInUrl(returnTo));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!user) throw new Error("User not found");
-  return user;
-}
-
 async function requireCaregiver() {
-  const user = await requireDbUser(ROUTES.emergencyCaregiverDashboard);
+  const { dbUser: user, sessionUser } = await requireDbUser(ROUTES.emergencyCaregiverDashboard);
   const caregiver = await db.query.careGivers.findFirst({ where: (m, { eq }) => eq(m.userId, user.id) });
   if (!caregiver) redirect(ROUTES.caregiverRegister);
-  return { user, caregiver };
+  return { user, sessionUser, caregiver };
 }
 
 function requestMeta() {
@@ -163,12 +155,11 @@ export async function setEmergencyAvailability(available: boolean) {
 }
 
 export async function startPayoutOnboarding() {
-  const { caregiver } = await requireCaregiver();
+  const { sessionUser, caregiver } = await requireCaregiver();
   if (!paymentsEnabled()) redirect(withError(DASHBOARD, "Payments aren't configured in this environment."));
-  const { email } = await requireUser();
   const { accountId, url } = await createConnectOnboardingLink({
     existingAccountId: caregiver.stripeAccountId,
-    email,
+    email: sessionUser.email,
     returnUrl: `${appUrl()}${DASHBOARD}?payouts=return`,
     refreshUrl: `${appUrl()}${DASHBOARD}?payouts=refresh`,
   });
@@ -186,8 +177,7 @@ export type BookingFormState = { error?: string };
 
 export async function createBookingAction(_: BookingFormState, formData: FormData): Promise<BookingFormState> {
   const caregiverId = Number(formData.get("caregiverId"));
-  const user = await requireDbUser(`/emergency/book/${caregiverId}`);
-  const { email } = await requireUser();
+  const { dbUser: user, sessionUser } = await requireDbUser(`/emergency/book/${caregiverId}`);
 
   const careRequestId = Number(formData.get("careRequestId")) || null;
   if (careRequestId) {
@@ -207,7 +197,7 @@ export async function createBookingAction(_: BookingFormState, formData: FormDat
   try {
     ({ redirectUrl } = await createBooking({
       familyUserId: user.id,
-      familyEmail: email,
+      familyEmail: sessionUser.email,
       careRequestId,
       caregiverId,
       start: new Date(String(formData.get("start"))),
@@ -228,22 +218,22 @@ export async function createBookingAction(_: BookingFormState, formData: FormDat
 const bookingPath = (id: number) => `/emergency/bookings/${id}`;
 
 export async function acceptBookingAction(bookingId: number) {
-  const user = await requireDbUser(bookingPath(bookingId));
+  const { dbUser: user } = await requireDbUser(bookingPath(bookingId));
   await runOrRedirect(bookingPath(bookingId), () => acceptBooking(bookingId, user.id));
 }
 
 export async function declineBookingAction(bookingId: number) {
-  const user = await requireDbUser(bookingPath(bookingId));
+  const { dbUser: user } = await requireDbUser(bookingPath(bookingId));
   await runOrRedirect(bookingPath(bookingId), () => declineBooking(bookingId, user.id));
 }
 
 export async function cancelBookingAction(bookingId: number) {
-  const user = await requireDbUser(bookingPath(bookingId));
+  const { dbUser: user } = await requireDbUser(bookingPath(bookingId));
   await runOrRedirect(bookingPath(bookingId), () => cancelBooking(bookingId, user.id));
 }
 
 export async function signBookingConductAction(bookingId: number, formData: FormData) {
-  const user = await requireDbUser(bookingPath(bookingId));
+  const { dbUser: user } = await requireDbUser(bookingPath(bookingId));
   const signedName = String(formData.get("signedName") || "").trim();
   if (!signedName || formData.get("agree") !== "on") {
     redirect(withError(bookingPath(bookingId), "Check the box and type your full name to sign."));
@@ -252,7 +242,7 @@ export async function signBookingConductAction(bookingId: number, formData: Form
 }
 
 export async function respondCompletionAction(bookingId: number, done: boolean) {
-  const user = await requireDbUser(bookingPath(bookingId));
+  const { dbUser: user } = await requireDbUser(bookingPath(bookingId));
   await runOrRedirect(bookingPath(bookingId), () => familyRespondToCompletion(bookingId, user.id, done));
 }
 

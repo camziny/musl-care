@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getSession } from "@/server/session";
+import { getDbUser, getSession } from "@/server/session";
 import { MapPin } from "lucide-react";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +9,7 @@ import { ProfilePhoto, parseImageUrl } from "@/components/ui/ProfilePhoto";
 import { Badge } from "@/components/ui/Badge";
 import { TimeframeFields } from "@/components/emergency/TimeframeFields";
 import { AvailableNowBadge, ErrorBanner, VettedBadge } from "@/components/emergency/EmergencyBadges";
-import { careTypeEnum, db, religionEnum } from "@/server/db/schema";
+import { careTypeEnum, religionEnum } from "@/server/db/schema";
 import { listEmergencyLanguages, searchEmergencyCaregivers, validateTimeframe } from "@/server/emergency/bookings";
 import { EMERGENCY, formatCents, formatTimeRange, isValidTimeZone } from "@/lib/emergency/config";
 import { ROUTES } from "@/lib/routes";
@@ -24,8 +24,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const param = (sp: SearchParams, key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
 
 export default async function EmergencyPage({ searchParams }: { searchParams: SearchParams }) {
-  const authUserId = (await getSession())?.user.id;
-  const dbUser = authUserId ? await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) }) : null;
+  const [session, dbUser] = await Promise.all([getSession(), getDbUser()]);
 
   const startRaw = param(searchParams, "start");
   const endRaw = param(searchParams, "end");
@@ -57,7 +56,7 @@ export default async function EmergencyPage({ searchParams }: { searchParams: Se
         title="Emergency/Backup Caregiving"
         description={`Book a vetted caregiver on short notice. A flat ${formatCents(EMERGENCY.feeCents)} is held on your card and only charged once the job is done.`}
         actions={
-          authUserId ? (
+          session ? (
             <Button asChild variant="outline">
               <Link href={ROUTES.emergencyBookings}>My bookings</Link>
             </Button>

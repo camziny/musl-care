@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/server/session";
+import { requireUserOrRedirect } from "@/server/session";
 import { CheckCircle2, Circle, XCircle } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -15,13 +15,12 @@ import { listBookingsForUser } from "@/server/emergency/bookings";
 import { paymentsEnabled, syncPayoutStatus } from "@/server/emergency/payments";
 import { markInterviewScheduled, setEmergencyAvailability, startPayoutOnboarding } from "@/app/actions/emergency";
 import { EMERGENCY, formatCents, formatTimeRange } from "@/lib/emergency/config";
-import { ROUTES, signInUrl } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
 
 export default async function EmergencyCaregiverDashboard({ searchParams }: { searchParams: { error?: string; payouts?: string } }) {
-  const userId = (await getSession())?.user.id;
-  if (!userId) redirect(signInUrl(ROUTES.emergencyCaregiverDashboard));
+  const { id: userId } = await requireUserOrRedirect(ROUTES.emergencyCaregiverDashboard);
   let caregiver = await getCaregiverByAuthUserId(userId, false).catch(() => null);
   if (!caregiver) redirect(ROUTES.caregiverRegister);
 
