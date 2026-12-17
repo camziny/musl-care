@@ -11,9 +11,13 @@ export const ROUTES = {
   emergencyCaregiverDashboard: "/caregivers/me/emergency",
 } as const;
 
-/** Sign-in URL that sends the user back to `returnTo` afterwards. */
+/** `path` with a `redirect_url` that sends the user back to `returnTo` afterwards. */
+export function withReturnTo(path: string, returnTo: string) {
+  return returnTo === "/" ? path : `${path}?redirect_url=${encodeURIComponent(returnTo)}`;
+}
+
 export function signInUrl(returnTo: string) {
-  return `${ROUTES.signIn}?redirect_url=${encodeURIComponent(returnTo)}`;
+  return withReturnTo(ROUTES.signIn, returnTo);
 }
 
 export function safeReturnTo(value: string | string[] | undefined) {

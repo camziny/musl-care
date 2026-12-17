@@ -1,7 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./schema";
-import { getSession, requireUser } from "@/server/session";
-import { careGivers, users, jobListings, careSeekers, forumCategories, forumPosts, forumComments, commentLikes, contentReports, notifications, directMessages } from "./schema";
+import { requireDbUser } from "@/server/session";
+import { careGivers, jobListings, careSeekers, forumCategories, forumPosts, forumComments, commentLikes, contentReports, notifications, directMessages } from "./schema";
 import { and, eq, or, ilike, sql, inArray } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { CareGiver, ImageData } from "@/utils/types";
@@ -26,7 +27,7 @@ export async function getCaregiver(id: number) {
   return careGiver;
 }
 
-export async function getCaregiverByAuthUserId(authUserId: string, throwOnNotFound = true) {
+export const getCaregiverByAuthUserId = cache(async (authUserId: string, throwOnNotFound = true) => {
   const user = await db.query.users.findFirst({
     where: (model, { eq }) => eq(model.authUserId, authUserId),
   });
@@ -46,33 +47,10 @@ export async function getCaregiverByAuthUserId(authUserId: string, throwOnNotFou
   }
 
   return careGiver;
-}
+});
 
 export async function createCaregiver(data: CareGiver) {
-  const { id: authUserId } = await requireUser();
-
-  let dbUser = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
-
-  if (!dbUser) {
-    
-    try {
-      const [newUser] = await db
-        .insert(users)
-        .values({
-          authUserId: authUserId,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .returning();
-      
-      dbUser = newUser;
-    } catch (error) {
-      console.error("Error creating user:", error);
-      throw new Error("Failed to create user in database");
-    }
-  }
+  const { dbUser } = await requireDbUser();
 
   const existingCareGiver = await db.query.careGivers.findFirst({
     where: (model, { eq }) => eq(model.userId, dbUser.id),
@@ -140,13 +118,7 @@ export async function createCaregiver(data: CareGiver) {
 }
 
 export async function updateCareGiver(id: number, data: Partial<CareGiver>) {
-  const { id: authUserId } = await requireUser();
-
-  const user = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
-
-  if (!user) throw new Error("User not found");
+  const { dbUser: user } = await requireDbUser();
 
   const updatedData: Record<string, any> = {};
   // Set only by vetting/admin/Stripe flows, never by the caregiver's own profile form.
@@ -200,13 +172,7 @@ export async function updateCareGiver(id: number, data: Partial<CareGiver>) {
 }
 
 export async function deleteCareGiver(id: number) {
-  const { id: authUserId } = await requireUser();
-
-  const user = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
-
-  if (!user) throw new Error("User not found");
+  const { dbUser: user } = await requireDbUser();
 
   // Emergency bookings keep a payment/audit trail that references the caregiver, so a profile
   // with booking history can't be hard-deleted.
@@ -287,21 +253,8 @@ export interface JobFormData {
 }
 
 export async function createJobForm(data: JobFormData) {
-
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) {
-    console.error("[createJobForm] Unauthorized: No user ID found.");
-    throw new Error("Unauthorized");
-  }
-
-  const user = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
-
-  if (!user) {
-    console.error("[createJobForm] User not found for authUserId:", authUserId);
-    throw new Error("User not found");
-  }
+  const { dbUser: user } = await requireDbUser();
+  const { authUserId } = user;
 
   const careSeeker = await db.query.careSeekers.findFirst({
     where: (model, { eq }) => eq(model.userId, user.id),
@@ -340,18 +293,7 @@ export async function createJobForm(data: JobFormData) {
 }
 
 export async function registerCareSeeker() {
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) {
-    throw new Error("Unauthorized: No user ID found.");
-  }
-
-  const user = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
-
-  if (!user) {
-    throw new Error("User not found");
-  }
+  const { dbUser: user } = await requireDbUser();
 
   let careSeeker = await db.query.careSeekers.findFirst({
     where: (model, { eq }) => eq(model.userId, user.id),
@@ -406,18 +348,7 @@ export async function getJobListing(id: number) {
 }
 
 export async function updateJobListing(id: number, data: Partial<JobFormData>) {
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) {
-    throw new Error("Unauthorized: No user ID found.");
-  }
-
-  const user = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
-
-  if (!user) {
-    throw new Error("User not found");
-  }
+  const { dbUser: user } = await requireDbUser();
 
   const jobListing = await db.query.jobListings.findFirst({
     where: (model, { eq }) => eq(model.id, id),
@@ -431,15 +362,7 @@ export async function updateJobListing(id: number, data: Partial<JobFormData>) {
 }
 
 export async function deleteJobListing(jobId: number) {
-  const { id: authUserId } = await requireUser();
-
-  const dbUser = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
-
-  if (!dbUser) {
-    throw new Error("User not found.");
-  }
+  const { dbUser } = await requireDbUser();
 
   const jobListing = await db.query.jobListings.findFirst({
     where: (model, { eq }) => eq(model.id, jobId),
@@ -478,9 +401,7 @@ export async function ensureDefaultForumCategories() {
 }
 
 export async function createForumPost(input: { categoryId: number; title: string; content: string; tags?: string[]; attachments?: any[]; }) {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
   const [row] = await db.insert(forumPosts).values({
     categoryId: input.categoryId,
     authorUserId: dbUser.id,
@@ -521,9 +442,7 @@ export async function listForumComments(postId: number) {
 }
 
 export async function addForumComment(input: { postId: number; parentCommentId?: number | null; content: string; }) {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
   const [row] = await db.insert(forumComments).values({
     postId: input.postId,
     authorUserId: dbUser.id,
@@ -538,9 +457,7 @@ export async function addForumComment(input: { postId: number; parentCommentId?:
 }
 
 export async function toggleLikeComment(commentId: number) {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
   const existing = await db.query.commentLikes.findFirst({ where: (m, { and, eq }) => and(eq(m.commentId, commentId), eq(m.userId, dbUser.id)) });
   if (existing) {
     await db.delete(commentLikes).where(and(eq(commentLikes.commentId, commentId), eq(commentLikes.userId, dbUser.id)));
@@ -552,9 +469,7 @@ export async function toggleLikeComment(commentId: number) {
 }
 
 export async function reportContent(input: { targetType: "post" | "comment"; postId?: number; commentId?: number; reason: string; }) {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
   await db.insert(contentReports).values({
     targetType: input.targetType as any,
     postId: input.postId ?? null as any,
@@ -577,9 +492,7 @@ export async function adminSetReportStatus(reportId: number, status: "open" | "r
 export class MessagingLockedError extends Error {}
 
 export async function sendDirectMessage(recipientUserId: number, content: string) {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
   // Families can't message emergency-only caregivers until the caregiver accepts a booking.
   const recipientCaregiver = await db.query.careGivers.findFirst({ where: (m, { eq }) => eq(m.userId, recipientUserId) });
   if (recipientCaregiver?.caregiverMode === "emergency_only" && !(await haveAcceptedBooking(dbUser.id, recipientUserId))) {
@@ -589,9 +502,7 @@ export async function sendDirectMessage(recipientUserId: number, content: string
 }
 
 export async function listConversations() {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
   const messages = await db.query.directMessages.findMany({
     where: (m, { or, eq }) => or(eq(m.senderUserId, dbUser.id), eq(m.recipientUserId, dbUser.id)),
     orderBy: (m, { desc }) => desc(m.createdAt),
@@ -600,9 +511,7 @@ export async function listConversations() {
 }
 
 export async function listMessagesWith(userId: number) {
-  const { id: authUserId } = await requireUser();
-  const dbUser = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
-  if (!dbUser) throw new Error("User not found");
+  const { dbUser } = await requireDbUser();
   const messages = await db.query.directMessages.findMany({
     where: (m, { or, and, eq }) => or(and(eq(m.senderUserId, dbUser.id), eq(m.recipientUserId, userId)), and(eq(m.senderUserId, userId), eq(m.recipientUserId, dbUser.id))),
     orderBy: (m, { asc }) => asc(m.createdAt),

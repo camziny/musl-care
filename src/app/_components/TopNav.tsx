@@ -53,26 +53,13 @@ export function TopNav({ user, hasCaregiverProfile = false }: { user: AccountUse
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          {user ? (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href={profileLink.href}>{profileLink.label}</Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link href={ROUTES.findCare}>Find care</Link>
-              </Button>
-              <AccountMenu user={user} />
-            </>
-          ) : (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href={ROUTES.signIn}>Sign in</Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link href={ROUTES.findCare}>Find care</Link>
-              </Button>
-            </>
-          )}
+          <Button asChild variant="ghost" size="sm">
+            {user ? <Link href={profileLink.href}>{profileLink.label}</Link> : <Link href={ROUTES.signIn}>Sign in</Link>}
+          </Button>
+          <Button asChild size="sm">
+            <Link href={ROUTES.findCare}>Find care</Link>
+          </Button>
+          {user && <AccountMenu user={user} />}
         </div>
 
         <button

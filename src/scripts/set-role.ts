@@ -1,14 +1,12 @@
 import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { authUser, db } from "@/server/db/schema";
-import type { Role } from "@/app/actions/userChecks";
-
-const roles: Role[] = ["free", "premium", "lux", "admin"];
+import { ROLES, type Role } from "@/lib/roles";
 
 async function main() {
   const [email, role] = process.argv.slice(2);
-  if (!email || !roles.includes(role as Role)) {
-    throw new Error(`Usage: pnpm auth:set-role <email> <${roles.join("|")}>`);
+  if (!email || !ROLES.includes(role as Role)) {
+    throw new Error(`Usage: pnpm auth:set-role <email> <${ROLES.join("|")}>`);
   }
   const [user] = await db
     .update(authUser)

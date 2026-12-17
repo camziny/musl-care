@@ -1,9 +1,8 @@
 "use server";
 
-import { db, careSeekers } from "@/server/db/schema";
-import { getSession } from "@/server/session";
-
-export type Role = "free" | "premium" | "lux" | "admin";
+import { db } from "@/server/db/schema";
+import { getDbUser, getSession } from "@/server/session";
+import type { Role } from "@/lib/roles";
 
 export async function requireRole(allowed: Role[]) {
   const session = await getSession();
@@ -19,8 +18,7 @@ export async function requireRole(allowed: Role[]) {
 }
 
 export async function checkCareSeeker() {
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) {
+  if (!(await getSession())) {
     return { 
       success: false, 
       error: "Not authenticated", 
@@ -28,9 +26,7 @@ export async function checkCareSeeker() {
     };
   }
   
-  const user = await db.query.users.findFirst({
-    where: (model, { eq }) => eq(model.authUserId, authUserId),
-  });
+  const user = await getDbUser();
 
   if (!user) {
     return { 

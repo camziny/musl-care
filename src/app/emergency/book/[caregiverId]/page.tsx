@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/server/session";
+import { notFound } from "next/navigation";
+import { requireUserOrRedirect } from "@/server/session";
 import { ArrowLeft } from "lucide-react";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +10,7 @@ import { db } from "@/server/db/schema";
 import { getBookableCaregiver, validateTimeframe } from "@/server/emergency/bookings";
 import { createBookingAction } from "@/app/actions/emergency";
 import { EMERGENCY, formatCents, formatTimeRange, isValidTimeZone } from "@/lib/emergency/config";
-import { ROUTES, signInUrl } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 import { BookingForm } from "./BookingForm";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +25,8 @@ export default async function BookEmergencyCaregiverPage({
   const caregiverId = Number(params.caregiverId);
   if (!Number.isInteger(caregiverId)) notFound();
 
-  const authUserId = (await getSession())?.user.id;
   const here = `/emergency/book/${caregiverId}?${new URLSearchParams(searchParams as Record<string, string>).toString()}`;
-  if (!authUserId) redirect(signInUrl(here));
+  const { id: authUserId } = await requireUserOrRedirect(here);
 
   const caregiver = await db.query.careGivers.findFirst({ where: (m, { eq }) => eq(m.id, caregiverId) });
   if (!caregiver) notFound();

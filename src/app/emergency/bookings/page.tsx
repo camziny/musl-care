@@ -1,20 +1,18 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/server/session";
+import { getDbUser, requireUserOrRedirect } from "@/server/session";
 import { PageContainer, PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { BookingStatusBadge } from "@/components/emergency/BookingStatusBadge";
-import { db } from "@/server/db/schema";
 import { listBookingsForUser, type BookingRole } from "@/server/emergency/bookings";
 import { formatTimeRange } from "@/lib/emergency/config";
-import { ROUTES, signInUrl } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
 
 export default async function EmergencyBookingsPage() {
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) redirect(signInUrl(ROUTES.emergencyBookings));
-  const user = await db.query.users.findFirst({ where: (m, { eq }) => eq(m.authUserId, authUserId) });
+  await requireUserOrRedirect(ROUTES.emergencyBookings);
+  const user = await getDbUser();
   if (!user) redirect(ROUTES.emergency);
 
   const [asFamily, asCaregiver] = await Promise.all([listBookingsForUser(user.id, "family"), listBookingsForUser(user.id, "caregiver")]);

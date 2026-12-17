@@ -1,4 +1,4 @@
-import { ROUTES, signInUrl } from "@/lib/routes";
+import { ROUTES } from "@/lib/routes";
 import {
   getCaregiverByAuthUserId,
   deleteCareGiver,
@@ -19,7 +19,7 @@ import {
   AvailabilityType,
   ImageData 
 } from "@/utils/types";
-import { getSession } from "@/server/session";
+import { requireUserOrRedirect } from "@/server/session";
 import Image from "next/image";
 import Link from "next/link";
 import ClientSubmitButton from "./ClientSubmitButton";
@@ -35,10 +35,7 @@ export default async function CareGiverSettings({
   params: { id: string };
   searchParams: { error?: string };
 }) {
-  const authUserId = (await getSession())?.user.id;
-  if (!authUserId) {
-    redirect(signInUrl(ROUTES.myCaregiverProfile));
-  }
+  const { id: authUserId } = await requireUserOrRedirect(ROUTES.myCaregiverProfile);
   const careGiver = await getCaregiverByAuthUserId(authUserId);
   
   if (!careGiver) {

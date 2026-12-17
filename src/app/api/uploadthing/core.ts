@@ -12,12 +12,8 @@ export const ourFileRouter = {
       return { userId: session.user.id };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      const { userId: authUserId } = metadata;
-      const imageUrl = file.url;
-
-      console.log(`Image URL: ${imageUrl}, User ID: ${authUserId}`);
-
-      return { uploadedBy: authUserId, imageUrl };
+      console.log(`Image URL: ${file.url}, User ID: ${metadata.userId}`);
+      return { uploadedBy: metadata.userId, imageUrl: file.url };
     }),
 } satisfies FileRouter;
 

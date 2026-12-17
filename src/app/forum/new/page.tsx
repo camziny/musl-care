@@ -1,6 +1,5 @@
-import { signInUrl } from "@/lib/routes";
 import { listForumCategories, createForumPost } from "@/server/db/queries";
-import { getSession } from "@/server/session";
+import { requireUserOrRedirect } from "@/server/session";
 import { redirect } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect, Textarea } from "@/components/ui/Field";
@@ -9,8 +8,7 @@ import { PageContainer, PageHeader } from "@/components/layout/PageHeader";
 
 export default async function NewPostPage() {
   // createForumPost throws for signed-out users, so send them to sign in first.
-  const userId = (await getSession())?.user.id;
-  if (!userId) redirect(signInUrl("/forum/new"));
+  await requireUserOrRedirect("/forum/new");
 
   const categories = await listForumCategories();
 
