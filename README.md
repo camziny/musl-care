@@ -88,7 +88,10 @@ Without the Stripe and Twilio variables below, the feature runs in dev mode: no 
 To test webhooks locally, forward both kinds of event with one secret:
 
 ```sh
-stripe listen --forward-to localhost:3000/api/webhooks/stripe --forward-connect-to localhost:3000/api/webhooks/stripe
+stripe listen \
+  --events checkout.session.completed,checkout.session.expired,charge.refunded,charge.dispute.created,account.updated \
+  --forward-to localhost:3000/api/webhooks/stripe \
+  --forward-connect-to localhost:3000/api/webhooks/stripe
 ```
 
 Vercel Cron can only run every minute on the Pro plan. On Hobby, use an external scheduler such as Upstash QStash to call the cron route.
